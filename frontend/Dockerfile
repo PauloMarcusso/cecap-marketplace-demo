@@ -8,7 +8,7 @@ COPY . .
 # O .tsbuildinfo do type-check fica num cache do BuildKit para o tsc reaproveitar entre builds.
 RUN --mount=type=cache,target=/app/node_modules/.tmp npm run build
 
-FROM nginx:1.27-alpine
+FROM nginx:1.31-alpine
 COPY nginx/00-log.conf /etc/nginx/conf.d/00-log.conf
 COPY nginx/headers.conf /etc/nginx/snippets/headers.conf
 COPY nginx.conf /etc/nginx/conf.d/default.conf
