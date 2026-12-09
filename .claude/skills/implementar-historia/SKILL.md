@@ -201,7 +201,7 @@ Com todas as subtarefas concluídas, despache **um subagente** para conferir o c
 
 - **Cada critério de aceite da história tem evidência**, tirada dos relatórios e dos comentários de progresso. Critério sem evidência: resolva antes do PR ou leve a "Não verificado".
 - **O `AGENTS.md` acompanha a história:** regra de domínio nova, rota com ou sem limite, a lista de designs prontos. O contrato detalhado vai no arquivo do tema em `docs/regras/` (ou num novo) e o resumo do que não pode ser enfraquecido vai no `AGENTS.md`. Se faltar, ele atualiza.
-- **Guia de testes e Postman** batem com o contrato final da API, quando ele mudou.
+- **As regras em `docs/regras/`** batem com o contrato final da API, quando ele mudou.
 
 O que ele corrigir: commit com `Refs #<n-da-historia>` e push.
 
@@ -212,7 +212,7 @@ O CI é dono da suíte inteira ("Definition of done", item 4 do `AGENTS.md`). Lo
 - **Testes focados** do que mudou: o pacote Go ou os arquivos do Vitest tocados.
 - **Backend alterado:** `gofmt -l .` vazio e `go vet ./...` limpo em `backend/` (o hook do `gh pr create` confere de qualquer forma).
 - **Frontend alterado:** `npm run lint` e `npm run build` em `frontend/`, sem erros novos.
-- **Contrato da API, contas do seed ou bairros mudaram:** atualize `docs/testing/GUIA-DE-TESTES.md` e a collection do Postman em `docs/testing/postman/`. O CI não roda o Postman: rode a collection só se o contrato mudou, uma vez.
+- **Contrato da API, contas do seed ou bairros mudaram:** atualize o arquivo correspondente em `docs/regras/`.
 
 **Exceção, suíte completa local** (`make test`, ou `go test ./...` com `TEST_DATABASE_URL` e `npm test -- --run`): a história tem **migration**, **concorrência** (travas, transações simultâneas) ou muda o **contrato da API**. Sem `TEST_DATABASE_URL` os testes de repositório são pulados: **não** é verificado (teste pulado não conta).
 

@@ -31,7 +31,7 @@ Dê um veredito sobre:
    - **Atomicidade:** passos que devem andar juntos (ação + `admin_actions`, apagar + desvincular) fora da mesma transação. Pega estado pela metade.
    - **Limpeza pós-commit:** arquivo, email ou notificação depois do commit, com erro engolido ou que derruba uma operação já feita. Pega 500 indevido ou lixo sem log.
    - **Sessão e token no frontend:** logout, refresh, store do Zustand. Pega sessão encerrada ou mantida na conta errada.
-   - **Contrato da API contra o guia:** rotas, status, campos e erros contra `docs/testing/GUIA-DE-TESTES.md` e o Postman. Pega documentação que mente.
+   - **Contrato da API contra as regras:** rotas, status, campos e erros contra `docs/regras/`. Pega documentação que mente.
 
 Rode testes só para confirmar um achado, e só o pacote ou o arquivo dele: a suíte inteira fica com o CI. **Não edite nada:** sem alterar arquivos (nada de `gofmt -w`, `sed -i`, redirecionar para arquivo), sem commit, sem trocar de branch, sem `git stash`/`reset`/`checkout`/`switch`/`restore`/`clean`/`apply`, sem comentar em issues ou PRs. Não crie subagentes.
 

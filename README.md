@@ -37,7 +37,7 @@ Abra http://localhost:5173 e entre com `morador@cecap.dev` / `senha12345`. O com
 | `admin@cecap.dev` | Painel admin: denúncias, anúncios, usuários, bairros, destaques e histórico |
 | `cunha@cecap.dev` | Cunha, cidade com CEP único: a cidade inteira é o bairro |
 
-E-mails enviados (confirmação, recuperação de senha) aparecem em http://localhost:8025. Todos os serviços e portas, contas e roteiro de teste: [docs/testing/GUIA-DE-TESTES.md](docs/testing/GUIA-DE-TESTES.md).
+E-mails enviados (confirmação, recuperação de senha) aparecem em http://localhost:8025.
 
 ## O que o produto faz
 
@@ -125,7 +125,5 @@ Sem `TEST_DATABASE_URL`, os testes de repositório são pulados; um resultado ve
 
 ## Mais documentação
 
-- [docs/testing/GUIA-DE-TESTES.md](docs/testing/GUIA-DE-TESTES.md): contas, endpoints, coleção do Postman, consultas ao banco.
-- [docs/operacional.md](docs/operacional.md): como tornar alguém admin, deploy em Railway/Render e roteiro E2E manual.
 - [docs/lgpd/](docs/lgpd/): registro de operações, legítimo interesse e plano de incidentes.
 - [docs/design-system.md](docs/design-system.md) e [docs/ux-ui/](docs/ux-ui/): decisões visuais.
