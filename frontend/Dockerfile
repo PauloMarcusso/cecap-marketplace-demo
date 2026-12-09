@@ -1,5 +1,5 @@
 # Build estático do PWA servido pelo nginx, que também faz proxy de /api para a API.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
 # O cache do npm fica num volume do BuildKit: quando o lockfile muda, baixa só o que mudou.
