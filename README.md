@@ -4,110 +4,110 @@
 ![Go](https://img.shields.io/badge/Go-Gin-00ADD8?logo=go&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-Vite-61DAFB?logo=react&logoColor=black)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
-![PWA](https://img.shields.io/badge/PWA-instalável-5A0FC8)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8)
 
-**Classificados de bairro.** Quem mora perto anuncia e encontra o que precisa: venda, aluguel, serviço, doação, procura e imóveis. Nasceu no Parque Cecap (Guarulhos, SP) e está aberto a qualquer bairro, sem que nenhum tenha mais direitos que outro.
+**Neighborhood classifieds.** People who live nearby post and find what they need: items for sale, rentals, services, giveaways, wanted ads and real estate. It started in Parque Cecap (Guarulhos, SP, Brazil) and is open to any neighborhood, with no neighborhood having more rights than another.
 
-O projeto vai além de um CRUD: o bairro vem do CEP, o contato só aparece para quem tem direito, toda ação de admin deixa rastro e a privacidade (LGPD) está no desenho, não colada depois.
+It is more than a CRUD app: the neighborhood comes from the postal code (CEP), contact details only show to people entitled to see them, every admin action leaves a trail, and privacy (Brazil's LGPD) is part of the design, not bolted on later.
 
-> Esta é uma cópia pública do projeto, sem histórico e sem dados pessoais. Contas, telefones e fotos são fictícios. Não há instância no ar: rode localmente em um comando (abaixo).
+> This is a public copy of the project, with no history and no personal data. Accounts, phone numbers and photos are fictional. There is no live instance: run it locally with one command (below). The app's user interface is in Brazilian Portuguese, because it is built for Brazilian neighbors; the documentation is in English.
 
-![Home com busca, carrossel de destaques patrocinados e filtros por categoria](docs/img/home.png)
+![Home page with search, a carousel of sponsored highlights and category filters](docs/img/home.png)
 
-| Anúncio visto por quem tem conta e e-mail confirmado | Painel admin |
+| A listing as seen by someone with an account and a confirmed email | Admin panel |
 |---|---|
-| ![Detalhe do anúncio com o contato liberado e o resumo de quem anuncia](docs/img/detalhe-contato.png) | ![Visão geral do painel admin com pendências e números](docs/img/admin.png) |
+| ![Listing detail with the contact unlocked and a summary of who is selling](docs/img/detalhe-contato.png) | ![Admin overview with pending items and numbers](docs/img/admin.png) |
 
-Sem conta, o mesmo anúncio não mostra o contato: a regra roda no backend.
+Without an account, the same listing does not show the contact: the rule runs in the backend.
 
-## Em 2 minutos
+## Quick start (2 minutes)
 
-Pré-requisito: Docker.
+Requirement: Docker.
 
 ```bash
 make up
 ```
 
-Abra http://localhost:5173 e entre com `morador@cecap.dev` / `senha12345`. O comando sobe Postgres, MinIO (S3), Mailpit (e-mails), API e frontend, e popula dados de exemplo.
+Open http://localhost:5173 and sign in with `morador@cecap.dev` / `senha12345`. The command starts Postgres, MinIO (S3), Mailpit (emails), the API and the frontend, and loads sample data.
 
-| Conta (senha `senha12345`) | Para ver |
+| Account (password `senha12345`) | What to look at |
 |---|---|
-| `morador@cecap.dev` | Parque Cecap: vê o contato "Só do meu bairro" dos anúncios do bairro |
-| `vizinho@cecap.dev` | Vila Barros: outro bairro, não vê esse contato |
-| `admin@cecap.dev` | Painel admin: denúncias, anúncios, usuários, bairros, destaques e histórico |
-| `cunha@cecap.dev` | Cunha, cidade com CEP único: a cidade inteira é o bairro |
+| `morador@cecap.dev` | Parque Cecap: sees the "Só do meu bairro" (neighborhood only) contact on that neighborhood's listings |
+| `vizinho@cecap.dev` | Vila Barros: another neighborhood, does not see that contact |
+| `admin@cecap.dev` | Admin panel: reports, listings, users, neighborhoods, highlights and history |
+| `cunha@cecap.dev` | Cunha, a town with a single postal code: the whole city is the neighborhood |
 
-E-mails enviados (confirmação, recuperação de senha) aparecem em http://localhost:8025.
+Emails the app sends (confirmation, password recovery) show up at http://localhost:8025.
 
-## O que o produto faz
+## What the product does
 
-- **Feed por escopo:** só o meu bairro, bairro e vizinhos, ou todos. As fronteiras entre bairros são dados, nunca deduzidas por código.
-- **Contato protegido:** sem conta, ninguém vê telefone ou WhatsApp. A regra roda no backend; o frontend só reflete.
-- **Publicar com fotos:** o servidor lê a imagem e grava sem metadados (EXIF e GPS saem); imagem falsa é recusada. O dono ajusta o enquadramento no aparelho.
-- **Moderação:** denúncias com fila para o admin, suspensão de contas, fusão de bairros duplicados, tudo com motivo registrado.
-- **Destaques patrocinados:** eventos e promoções aprovados por um admin, em carrossel na home, sempre marcados como "Patrocinado".
-- **Compartilhar:** link com prévia (Open Graph), `sitemap.xml` e `llms.txt` para assistentes de IA.
-- **PWA instalável**, com termos, política de privacidade e exclusão de conta pelo próprio usuário.
+- **Feed by scope:** only my neighborhood, my neighborhood and its neighbors, or everyone. Borders between neighborhoods are data, never inferred by code.
+- **Protected contact:** without an account, nobody sees a phone number or WhatsApp. The rule runs in the backend; the frontend only reflects it.
+- **Publishing with photos:** the server parses the image and stores it without metadata (EXIF and GPS are dropped); fake images are refused. The owner adjusts the framing on the device.
+- **Moderation:** reports go to an admin queue, accounts can be suspended, duplicate neighborhoods can be merged, and every action records a reason.
+- **Sponsored highlights:** events and promos approved by an admin, shown in a home carousel, always labeled "Patrocinado" (sponsored).
+- **Sharing:** links with a preview (Open Graph), `sitemap.xml` and `llms.txt` for AI assistants.
+- **Installable PWA**, with terms of use, a privacy policy and self-service account deletion.
 
-## Arquitetura
+## Architecture
 
 ```mermaid
 flowchart LR
-  U[Navegador / PWA] -->|HTTPS, JWT| API
-  subgraph Backend Go
-    API[Handlers Gin<br/>finos] --> S[Services<br/>regras de negócio]
-    S -->|interfaces em ports.go| R[(Repository<br/>PostgreSQL)]
+  U[Browser / PWA] -->|HTTPS, JWT| API
+  subgraph Go backend
+    API[Gin handlers<br/>thin] --> S[Services<br/>business rules]
+    S -->|interfaces in ports.go| R[(Repository<br/>PostgreSQL)]
     S --> ST[Storage<br/>S3 / MinIO]
-    S --> M[E-mail<br/>SMTP]
-    S --> A[Endereço<br/>ViaCEP]
+    S --> M[Email<br/>SMTP]
+    S --> A[Address<br/>ViaCEP]
   end
 ```
 
-- **Backend:** Go (Gin) + PostgreSQL. Os services dependem de interfaces declaradas por quem as consome (`internal/service/ports.go`); as implementações (Postgres, S3, SMTP, ViaCEP) e um `memstore` em memória para testes ficam fora. Handlers só traduzem HTTP.
-- **Frontend:** React 19, Vite e Tailwind; sessão em Zustand; testes com Vitest e MSW.
-- **Dados:** 30 migrations SQL numeradas, aplicadas na subida da API. Migration aplicada nunca é editada: cria-se a próxima.
-- **Números:** cerca de 15 mil linhas de Go e 11 mil de TypeScript (sem testes), ~800 funções de teste no backend e 1145 testes no frontend.
+- **Backend:** Go (Gin) + PostgreSQL. Services depend on interfaces declared by whoever consumes them (`internal/service/ports.go`); the implementations (Postgres, S3, SMTP, ViaCEP) and an in-memory `memstore` for tests live outside the services. Handlers only translate HTTP.
+- **Frontend:** React 19, Vite and Tailwind; session in Zustand; tests with Vitest and MSW.
+- **Data:** 30 numbered SQL migrations, applied when the API starts. An applied migration is never edited: the next one is added.
+- **Numbers:** about 15 thousand lines of Go and 11 thousand of TypeScript (without tests), around 800 backend test functions and 1,145 frontend tests.
 
-## Decisões de engenharia
+## Engineering decisions
 
-| Decisão | Por quê |
+| Decision | Why |
 |---|---|
-| O bairro vem do CEP via ViaCEP, nunca do texto que o navegador envia | O cliente não pode se declarar morador de um bairro. CEP sem bairro vira "cidade toda". |
-| Contato e confirmação de e-mail lidos do banco a cada requisição, não do token | Suspender, rebaixar ou confirmar vale na próxima chamada, sem esperar o token expirar. |
-| Redação de contato (`redactContact`) só no backend | Mover essa checagem para o frontend seria expor o dado. A listagem nunca carrega telefone; só o detalhe, com limite por conta. |
-| Ação de admin e a linha em `admin_actions` na mesma transação | Não existe ação sem rastro. Nenhuma rota apaga ou edita esse histórico. |
-| Limites de tentativas por IP, e-mail e usuário, sem revelar se a conta existe | Evita enumeração de contas. Todos descritos em [docs/regras/limites-de-tentativas.md](docs/regras/limites-de-tentativas.md). |
-| Fronteiras de bairro como dados (`neighborhood_borders`) | Nenhuma regra infere vizinhança por nome ou CEP; o admin edita pelo painel. |
-| Exclusão de conta que preserva o histórico de admin sem identificar a pessoa | Equilibra auditoria e LGPD: o rótulo vira "Conta apagada". |
+| The neighborhood comes from the CEP through ViaCEP, never from text the browser sends | A client cannot claim to live in a neighborhood. A CEP with no neighborhood becomes "whole city". |
+| Contact visibility and email confirmation are read from the database on every request, not from the token | Suspending, demoting or confirming takes effect on the next call, without waiting for a token to expire. |
+| Contact redaction (`redactContact`) lives only in the backend | Moving that check to the frontend would expose the data. The listing feed never carries a phone number; only the detail does, with a per-account limit. |
+| An admin action and its `admin_actions` row share one transaction | There is no action without a trail. No route deletes or edits that history. |
+| Attempt limits per IP, email and user, without revealing whether an account exists | Prevents account enumeration. All of them are described in [docs/regras/limites-de-tentativas.md](docs/regras/limites-de-tentativas.md). |
+| Neighborhood borders stored as data (`neighborhood_borders`) | No rule infers adjacency from names or CEPs; admins edit it in the panel. |
+| Account deletion keeps the admin history without identifying the person | Balances auditing and LGPD: the label becomes "Conta apagada" (deleted account). |
 
-Cada regra de negócio tem seu contrato em [docs/regras/](docs/regras/) (rotas, campos, códigos de erro) e muda junto com o código.
+Each business rule has its contract in [docs/regras/](docs/regras/) (routes, fields, error codes) and changes together with the code.
 
-## Como o projeto foi construído, com IA
+## How it was built, with AI
 
-O produto é construído **com** IA, e o que a mantém confiável está versionado aqui. O único recurso voltado a assistentes de IA no produto é o `/llms.txt`.
+The product is built **with** AI, and what keeps that reliable is versioned here. The only AI-facing feature in the product itself is `/llms.txt`.
 
-| Onde | O que mostra |
+| Where | What it shows |
 |---|---|
-| [`AGENTS.md`](AGENTS.md) | Contexto do projeto e regras de negócio que não podem ser enfraquecidas, lidos por qualquer agente |
-| [`.claude/skills/nova-historia`](.claude/skills/nova-historia/SKILL.md) | Conversa curta com o dono, rascunho e só então cria a história (issue com subtarefas) |
-| [`.claude/skills/implementar-historia`](.claude/skills/implementar-historia/SKILL.md) | Implementa uma história até o PR: subtarefa por subagente, revisão, definição de pronto; nunca faz merge |
-| [`.claude/agents/`](.claude/agents/) | `implementador` (testes primeiro), `revisor` (só lê, devolve aprovado ou achados), `executor` (roda comandos e devolve só a evidência) |
-| [`.claude/hooks/`](.claude/hooks/) | Guarda-corpos determinísticos, por exemplo impedir a edição de migration aplicada, com testes em `testar-hooks.sh` |
-| [`docs/superpowers/`](docs/superpowers/) | Specs e planos escritos antes do código; os antigos ficam marcados como obsoletos |
+| [`AGENTS.md`](AGENTS.md) | Project context and business rules that must not be weakened, read by any agent |
+| [`.claude/skills/nova-historia`](.claude/skills/nova-historia/SKILL.md) | A short conversation with the owner, a draft, and only then creates the story (an issue with subtasks) |
+| [`.claude/skills/implementar-historia`](.claude/skills/implementar-historia/SKILL.md) | Implements a story through to the PR: one subagent per subtask, review, definition of done; never merges |
+| [`.claude/agents/`](.claude/agents/) | `implementador` (tests first), `revisor` (read-only, returns approved or findings), `executor` (runs commands and returns only the evidence) |
+| [`.claude/hooks/`](.claude/hooks/) | Deterministic guardrails, for example blocking edits to an applied migration, tested by `testar-hooks.sh` |
+| [`docs/superpowers/`](docs/superpowers/) | Specs and plans written before the code |
 
-A IA escreve; as regras, os testes, os hooks e a revisão são o que sustenta o resultado.
+The AI writes; the rules, tests, hooks and review are what hold the result up.
 
-## Qualidade
+## Quality
 
-O CI (`.github/workflows/ci.yml`) roda em todo PR e push na `main`: `gofmt`, `go vet`, testes do backend com Postgres (sem permitir testes de repositório pulados), testes, lint e build do frontend, validador de issues, testes dos hooks e `gitleaks` no histórico inteiro.
+CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: `gofmt`, `go vet`, backend tests against Postgres (repository tests may not be skipped), frontend tests, lint and build, the issue validator, the hooks tests and `gitleaks` over the whole history.
 
-Localmente:
+Locally:
 
 ```bash
-make test    # backend contra Postgres + frontend
+make test    # backend against Postgres + frontend
 ```
 
-Para rodar só uma parte:
+To run only one part:
 
 ```bash
 docker compose up -d postgres
@@ -115,15 +115,15 @@ cd backend && TEST_DATABASE_URL="postgres://cecap:cecap@localhost:5432/cecap_tes
 cd frontend && npm test -- --run
 ```
 
-Sem `TEST_DATABASE_URL`, os testes de repositório são pulados; um resultado verde sem ela prova menos.
+Without `TEST_DATABASE_URL`, repository tests are skipped, so a green run without it proves less.
 
-## Estado e limites
+## Status and limits
 
-- Não há instância pública. Os guias de deploy em [docs/deploy/](docs/deploy/) descrevem o caminho para a AWS (VPC, RDS, S3), pensado para uma única instância da API (limites de tentativas e job de expiração em memória).
-- Destaques: pedido, aprovação, página pública e carrossel prontos; métricas e denúncia de destaque ficam para depois.
-- Sem pagamentos: o foco é aproximar vizinhos, não intermediar a venda.
+- There is no public instance. The deploy guides in [docs/deploy/](docs/deploy/) describe the path to AWS (VPC, RDS, S3), designed for a single API instance (attempt limits and the expiry job are in memory).
+- Highlights: request, approval, public page and carousel are done; metrics and reporting a highlight come later.
+- No payments: the goal is to bring neighbors together, not to intermediate sales.
 
-## Mais documentação
+## More documentation
 
-- [docs/lgpd/](docs/lgpd/): registro de operações, legítimo interesse e plano de incidentes.
-- [docs/design-system.md](docs/design-system.md) e [docs/ux-ui/](docs/ux-ui/): decisões visuais.
+- [docs/lgpd/](docs/lgpd/): record of processing operations, legitimate interest and incident plan.
+- [docs/design-system.md](docs/design-system.md) and [docs/ux-ui/](docs/ux-ui/): visual decisions.

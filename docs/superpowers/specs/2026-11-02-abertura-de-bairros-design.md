@@ -1,183 +1,183 @@
-# Abertura para qualquer bairro — Design
+# Opening to any neighborhood — Design
 
-**Data:** 2026-11-02
-**Status:** aprovada
-**Substitui:** `2026-10-30-bairros-cecap-design.md` (classificação Cecap/satélite/outro, publicação restrita e contato `cecap_only`). O que aquela spec decidiu e não é contrariado aqui continua valendo, por exemplo o bairro vem do CEP pelo ViaCEP e o anúncio guarda o bairro de quem publicou.
+**Date:** 2026-11-02
+**Status:** approved
+**Replaces:** `2026-10-30-bairros-cecap-design.md` (Cecap/satellite/other classification, restricted publishing and `cecap_only` contact; that spec is not included in this copy). What that spec decided and is not contradicted here still holds, for example: the neighborhood comes from the CEP through ViaCEP, and the listing keeps the neighborhood of whoever published it. Story and PR numbers refer to the original private repository.
 
 ---
 
-## Intenção
+## Intent
 
-O MVP nasceu como "o marketplace do Cecap", aberto aos poucos para os bairros vizinhos. Essa barreira acaba: **qualquer pessoa, de qualquer bairro, usa o app por completo**. O Cecap passa a ser um bairro como os outros.
+The MVP was born as "the Cecap marketplace", opened little by little to the neighboring neighborhoods. That barrier ends: **anyone, from any neighborhood, uses the app in full**. Cecap becomes a neighborhood like the others.
 
-O espírito de comércio entre vizinhos continua, mas como **ponto de partida, não como restrição**. O feed começa pelo bairro de quem está olhando, completa com os bairros que fazem fronteira com ele e deixa ver tudo com um toque.
+The spirit of trade between neighbors stays, but as a **starting point, not a restriction**. The feed starts from the neighborhood of whoever is looking, fills in with the neighborhoods that border it and lets you see everything with one tap.
 
-## Objetivos
+## Goals
 
-1. Qualquer pessoa com cadastro completo pode anunciar, seja qual for o bairro.
-2. Todo usuário tem um bairro, identificado pelo CEP. Bairros novos são criados automaticamente no cadastro.
-3. O feed tem três alcances: **Meu bairro** (padrão), **Bairros vizinhos** e **Todos**.
-4. Quando "Meu bairro" tem poucos anúncios, o feed completa com anúncios dos bairros vizinhos.
-5. O anunciante escolhe quem vê o contato: **Só do meu bairro** ou **Todos** (todos com conta).
-6. O app sabe guardar e usar fronteiras entre bairros. Preencher essas fronteiras fica para depois.
+1. Anyone with a complete sign-up can post, whatever the neighborhood.
+2. Every user has a neighborhood, identified by the CEP (the Brazilian postal code). New neighborhoods are created automatically at sign-up.
+3. The feed has three scopes: **Meu bairro** (my neighborhood, the default), **Bairros vizinhos** (neighboring neighborhoods) and **Todos** (everyone).
+4. When "Meu bairro" has few listings, the feed fills in with listings from the neighboring neighborhoods.
+5. The poster chooses who sees the contact: **Só do meu bairro** (my neighborhood only) or **Todos** (everyone with an account).
+6. The app knows how to store and use borders between neighborhoods. Filling in those borders is left for later.
 
-## Não-objetivos (agora)
+## Non-goals (for now)
 
-1. Descobrir fronteiras automaticamente. O dono vai escrever no futuro um script que cruza CEPs e gera os pares. Esta spec só garante o lugar onde esses pares ficam e que o feed os usa.
-2. Mudar o nome ou a identidade visual. "Cecap Marketplace", título, manifesto, cabeçalho e e-mail remetente ficam como estão.
-3. Editar perfil ou trocar de bairro depois do cadastro. Isso continua no Roadmap ("Editar perfil e corrigir o bairro").
-4. Painel admin para bairros ou fronteiras. Por ora, isso é feito por migration, seed ou script.
-5. Ver anúncios de um bairro escolhido no mapa ou por nome. Os alcances são sempre relativos ao bairro de quem está logado.
+1. Discovering borders automatically. The owner will write a script in the future that crosses CEPs and generates the pairs. This spec only guarantees the place where those pairs live and that the feed uses them.
+2. Changing the name or the visual identity. "Cecap Marketplace", title, manifest, header and sender email stay as they are.
+3. Editing the profile or changing neighborhood after sign-up. That stays on the Roadmap ("Editar perfil e corrigir o bairro").
+4. An admin panel for neighborhoods or borders. For now, that is done through a migration, the seed or a script.
+5. Seeing the listings of a neighborhood chosen on a map or by name. The scopes are always relative to the neighborhood of whoever is signed in.
 
-## Anti-objetivos (seria fracasso mesmo funcionando)
+## Anti-goals (it would be a failure even if it works)
 
-1. Sobrar algum lugar em que morar no Cecap dê mais direitos do que morar em outro bairro.
-2. Um contato que hoje está restrito passar a ser visto por qualquer pessoa com conta sem o dono escolher (a troca de público dos `cecap_only` na migração é aceita; ver regra 4.7).
-3. Precisar mudar código para cadastrar fronteiras quando o script do dono existir.
-4. O cadastro ficar mais burocrático do que hoje.
-5. Feed vazio e mudo: se não houver o que mostrar no alcance escolhido, o app diz isso e oferece ampliar.
+1. Any place remaining where living in Cecap gives more rights than living in another neighborhood.
+2. A contact that is restricted today becoming visible to anyone with an account without the owner choosing (the change of audience of the `cecap_only` ones in the migration is accepted; see rule 4.7).
+3. Having to change code to register borders once the owner's script exists.
+4. The sign-up becoming more bureaucratic than today.
+5. An empty and mute feed: if there is nothing to show in the chosen scope, the app says so and offers to widen it.
 
-## Regras
+## Rules
 
-### 1. Bairros
+### 1. Neighborhoods
 
-1. O bairro de cada pessoa vem do CEP, pelo ViaCEP, como hoje. O texto de bairro enviado pelo navegador nunca decide nada.
-2. Se o bairro devolvido pelo ViaCEP (nome + cidade + UF, com a mesma normalização de hoje) já existe, o usuário é ligado a ele. Se não existe, **o bairro é criado** na hora.
-3. **CEP sem bairro** (cidades com CEP único): a **cidade inteira vira o bairro** da pessoa. Esse bairro fica marcado como "cidade toda" e aparece como "Cunha (cidade toda)", por exemplo. Para todas as regras abaixo, é um bairro como os outros.
-4. ViaCEP fora do ar continua recusando o cadastro (503). CEP inexistente continua 400 no campo `cep`.
-5. A situação `core`/`satellite` e o `ResidentTier` (`cecap`/`satellite`/`other`) **deixam de existir**. A única pergunta sobre um usuário passa a ser "qual é o bairro dele".
-6. **Grafias diferentes do mesmo bairro** (por exemplo "Jd. Cecap" e "Parque Cecap") viram bairros separados. Isso é um risco aceito: no cadastro novo, o nome vem do ViaCEP, que usa a base dos Correios e escreve cada bairro de um jeito só. As variantes vêm de dados antigos digitados à mão. Não há tabela de apelidos agora. Unificar duplicados fica para o script futuro do dono.
-7. A regra do item 1.3 vale para qualquer CEP sem bairro, inclusive em cidade grande (CEP de grande usuário, por exemplo). Esse caso é raro em CEP residencial e é aceito.
+1. Each person's neighborhood comes from the CEP, through ViaCEP, as today. The neighborhood text sent by the browser never decides anything.
+2. If the neighborhood returned by ViaCEP (name + city + UF, with the same normalization as today) already exists, the user is linked to it. If it does not exist, **the neighborhood is created** on the spot.
+3. **A CEP with no neighborhood** (towns with a single CEP): the **whole city becomes the person's neighborhood**. That neighborhood is marked as "whole city" and shows as "Cunha (cidade toda)", for example. For all the rules below, it is a neighborhood like the others.
+4. ViaCEP being down keeps refusing the sign-up (503). A nonexistent CEP stays a 400 on the `cep` field.
+5. The `core`/`satellite` status and the `ResidentTier` (`cecap`/`satellite`/`other`) **cease to exist**. The only question about a user becomes "what is their neighborhood".
+6. **Different spellings of the same neighborhood** (for example "Jd. Cecap" and "Parque Cecap") become separate neighborhoods. This is an accepted risk: in the new sign-up, the name comes from ViaCEP, which uses the Correios (Brazilian postal service) base and writes each neighborhood one way only. The variants come from old data typed by hand. There is no alias table now. Merging duplicates is left for the owner's future script.
+7. The rule of item 1.3 applies to any CEP with no neighborhood, including in a big city (a large-user CEP, for example). This case is rare in a residential CEP and is accepted.
 
-### 2. Fronteiras (vizinhos)
+### 2. Borders (neighbors)
 
-1. Dois bairros são vizinhos quando **fazem fronteira**. A relação vale nos dois sentidos e não é transitiva: o vizinho do meu vizinho só é meu vizinho se também encostar no meu bairro.
-2. As fronteiras são dados, guardados como pares de bairros. Cada par é guardado uma vez só, e a consulta trata A–B e B–A como a mesma coisa.
-3. O app nasce com as fronteiras conhecidas: Parque Cecap–Vila Barros e Parque Cecap–Vila Fátima (Guarulhos/SP).
-4. Bairro sem fronteiras cadastradas é normal (será o caso da maioria por um tempo). Para ele, "Bairros vizinhos" mostra o mesmo que "Meu bairro".
-5. Um bairro "cidade toda" pode ter fronteiras com outros bairros, como qualquer bairro.
+1. Two neighborhoods are neighbors when they **share a border**. The relation holds in both directions and is not transitive: my neighbor's neighbor is only my neighbor if it also touches my neighborhood.
+2. The borders are data, stored as pairs of neighborhoods. Each pair is stored once, and the query treats A–B and B–A as the same thing.
+3. The app is born with the known borders: Parque Cecap–Vila Barros and Parque Cecap–Vila Fátima (Guarulhos/SP).
+4. A neighborhood with no registered borders is normal (it will be the case for most for a while). For it, "Bairros vizinhos" shows the same as "Meu bairro".
+5. A "whole city" neighborhood can have borders with other neighborhoods, like any neighborhood.
 
 ### 3. Feed
 
-1. Três alcances:
-   1. **Meu bairro**: anúncios do bairro de quem está logado.
-   2. **Bairros vizinhos**: anúncios do bairro dela e dos bairros que fazem fronteira com ele.
-   3. **Todos**: todos os anúncios ativos, como é hoje.
-2. Logado, o feed abre em **Meu bairro**. Sem login, o app não sabe o bairro: o feed abre em **Todos** e o seletor de alcance não aparece.
-3. A escolha da pessoa fica lembrada no aparelho. Se ela mudou para "Todos", na próxima visita continua em "Todos".
-4. **Complemento automático:** em "Meu bairro", se o bairro tem menos de **N** anúncios ativos (já considerando a categoria escolhida), o feed mostra também os dos bairros vizinhos.
-   1. Os do próprio bairro vêm primeiro. Os dos vizinhos vêm depois, e o card já mostra o bairro de cada anúncio.
-   2. O app avisa que completou, com algo como "Poucos anúncios em Vila Barros. Mostrando também bairros vizinhos."
-   3. N é configuração do sistema (variável de ambiente), com valor inicial **8**, que é duas linhas da grade no desktop.
-   4. O complemento só acontece em "Meu bairro". "Bairros vizinhos" e "Todos" não completam nada.
-5. Se mesmo assim o feed ficar vazio, o estado vazio oferece ampliar o alcance ("Ver bairros vizinhos" ou "Ver todos").
-6. O filtro de categoria e a paginação ("Carregar mais") continuam funcionando junto com o alcance.
-7. Ordem dentro de cada grupo: mais recentes primeiro, como hoje.
+1. Three scopes:
+   1. **Meu bairro**: listings from the neighborhood of whoever is signed in.
+   2. **Bairros vizinhos**: listings from their neighborhood and from the neighborhoods that border it.
+   3. **Todos**: all active listings, as it is today.
+2. Signed in, the feed opens on **Meu bairro**. Signed out, the app does not know the neighborhood: the feed opens on **Todos** and the scope selector does not appear.
+3. The person's choice is remembered on the device. If they switched to "Todos", on the next visit it stays on "Todos".
+4. **Automatic fill-in:** on "Meu bairro", if the neighborhood has fewer than **N** active listings (already considering the chosen category), the feed also shows those of the neighboring neighborhoods.
+   1. The neighborhood's own come first. The neighbors' come after, and the card already shows each listing's neighborhood.
+   2. The app warns that it filled in, with something like "Poucos anúncios em Vila Barros. Mostrando também bairros vizinhos." (Few listings in Vila Barros. Also showing neighboring neighborhoods.)
+   3. N is a system setting (an environment variable), with an initial value of **8**, which is two rows of the grid on desktop.
+   4. The fill-in only happens on "Meu bairro". "Bairros vizinhos" and "Todos" fill in nothing.
+5. If the feed is still empty, the empty state offers to widen the scope ("Ver bairros vizinhos" or "Ver todos").
+6. The category filter and pagination ("Carregar mais", load more) keep working together with the scope.
+7. Order within each group: newest first, as today.
 
-### 4. Visibilidade do contato
+### 4. Contact visibility
 
-1. Duas opções no formulário do anúncio:
-   1. **Só do meu bairro** (padrão): o contato aparece para usuários logados, com e-mail confirmado, cujo bairro é o **bairro do anúncio**.
-   2. **Todos**: o contato aparece para qualquer usuário logado com e-mail confirmado.
-2. Sem conta, ninguém vê o contato. Aparece o convite para entrar ou criar conta.
-3. Vizinhos não entram na regra do contato. É o mesmo bairro, ou todos com conta.
-4. O dono do anúncio sempre vê o próprio contato.
-5. O bairro do anúncio é o de quem publicou, no momento da publicação, como hoje.
-6. A regra continua no backend (`redactContact`), que devolve o contato já filtrado e o motivo da ocultação. Os motivos passam a ser:
-   1. precisa entrar (visitante);
-   2. precisa confirmar o e-mail (logado sem confirmação, quando confirmar resolveria);
-   3. só para moradores do bairro do anúncio. A mensagem cita o bairro: "Contato disponível só para moradores de Vila Barros".
-7. Migração dos anúncios existentes:
-   1. `cecap_only` vira "Só do meu bairro".
-   2. `registered_only` vira "Todos".
-   3. `public` vira "Todos". Esses ficam mais fechados do que hoje, porque passam a exigir login, e isso é aceito.
-   4. Nenhum contato passa a ser visto por qualquer pessoa com conta sem o dono escolher. Mas o público de um `cecap_only` muda quando o anúncio não é do Parque Cecap: um anúncio da Vila Barros que hoje só moradores do Cecap veem passa a ser visto só por moradores da Vila Barros. O mesmo vale para anúncios antigos sem bairro, que recebem o bairro do dono. O dono do produto aceitou essa troca, sem aviso ao anunciante.
+1. Two options on the listing form:
+   1. **Só do meu bairro** (the default): the contact appears to signed-in users, with a confirmed email, whose neighborhood is the **listing's neighborhood**.
+   2. **Todos**: the contact appears to any signed-in user with a confirmed email.
+2. Without an account, nobody sees the contact. The invitation to sign in or create an account appears.
+3. Neighbors do not enter the contact rule. It is the same neighborhood, or everyone with an account.
+4. The listing owner always sees their own contact.
+5. The listing's neighborhood is that of whoever published it, at publishing time, as today.
+6. The rule stays in the backend (`redactContact`), which returns the already-filtered contact and the reason for hiding it. The reasons become:
+   1. needs to sign in (visitor);
+   2. needs to confirm the email (signed in without confirmation, when confirming would solve it);
+   3. only for residents of the listing's neighborhood. The message cites the neighborhood: "Contato disponível só para moradores de Vila Barros" (contact available only to residents of Vila Barros).
+7. Migration of the existing listings:
+   1. `cecap_only` becomes "Só do meu bairro".
+   2. `registered_only` becomes "Todos".
+   3. `public` becomes "Todos". Those become more closed than today, because they now require signing in, and that is accepted.
+   4. No contact becomes visible to anyone with an account without the owner choosing. But the audience of a `cecap_only` changes when the listing is not from Parque Cecap: a Vila Barros listing that today only Cecap residents see becomes visible only to Vila Barros residents. The same goes for old listings with no neighborhood, which receive the owner's neighborhood. The product owner accepted this change, with no notice to the poster.
 
-### 5. Quem pode anunciar
+### 5. Who can post
 
-1. Para anunciar (criar, renovar, reativar e enviar fotos), a pessoa precisa de **cadastro completo**:
-   1. nome;
-   2. e-mail confirmado;
-   3. telefone ou WhatsApp, pelo menos um;
-   4. bairro identificado (sempre verdade depois do item 1.3 das regras de bairros).
-2. Complemento de endereço é opcional e não conta para "completo".
-3. Pausar, marcar como vendido e apagar continuam liberados sempre, como hoje.
-4. A recusa diz o que falta, com o primeiro item pendente: "Confirme seu e-mail para anunciar", "Informe um telefone ou WhatsApp para anunciar" etc. A API aplica a regra e o `/me` devolve a recusa, como hoje com `publish_refusal`. O app só mostra.
-5. **Na prática:** o cadastro já exige nome, e-mail, telefone e CEP. Então, para quem se cadastra pelo app, o único item que pode faltar é o e-mail confirmado. A regra completa existe para contas antigas ou criadas por outros meios, e para quando existir edição de perfil.
+1. To post (create, renew, reactivate and upload photos), the person needs a **complete sign-up**:
+   1. name;
+   2. confirmed email;
+   3. phone or WhatsApp, at least one;
+   4. an identified neighborhood (always true after item 1.3 of the neighborhood rules).
+2. The address complement is optional and does not count toward "complete".
+3. Pausing, marking as sold and deleting stay allowed always, as today.
+4. The refusal says what is missing, with the first pending item: "Confirme seu e-mail para anunciar" (confirm your email to post), "Informe um telefone ou WhatsApp para anunciar" etc. The API applies the rule and `/me` returns the refusal, as today with `publish_refusal`. The app only shows it.
+5. **In practice:** the sign-up already requires name, email, phone and CEP. So, for someone who signs up through the app, the only item that can be missing is the confirmed email. The full rule exists for old accounts or ones created by other means, and for when profile editing exists.
 
-### 6. Cadastro
+### 6. Sign-up
 
-1. Saem do formulário e da API: condomínio, bloco e apartamento. O complemento (que já existe e é opcional) cobre esse uso.
-2. A tabela `condominiums` e a rota `GET /condominiums` saem. As colunas antigas do usuário são removidas por migration nova.
-3. O resto do cadastro fica como está.
+1. Condominium, block and apartment leave the form and the API. The complement (which already exists and is optional) covers that use.
+2. The `condominiums` table and the `GET /condominiums` route go away. The user's old columns are removed by a new migration.
+3. The rest of the sign-up stays as it is.
 
-### 7. Textos
+### 7. Texts
 
-1. Saem ou mudam os textos que afirmam a restrição antiga:
-   1. "Por enquanto, só moradores de … podem anunciar" (some: não há mais recusa por bairro);
-   2. "Contato disponível só para moradores do Cecap" (vira a mensagem com o bairro do anúncio);
-   3. a opção "Só moradores do Cecap" no formulário;
-   4. o subtítulo da Home "Produtos, serviços e desapegos do Cecap e dos bairros vizinhos" (vira algo sem nome de bairro, como "Produtos, serviços e desapegos perto de você").
-2. A marca "Cecap Marketplace" fica.
+1. The texts that state the old restriction go away or change:
+   1. "Por enquanto, só moradores de … podem anunciar" (for now, only residents of … can post) (disappears: there is no longer a refusal by neighborhood);
+   2. "Contato disponível só para moradores do Cecap" (becomes the message with the listing's neighborhood);
+   3. the option "Só moradores do Cecap" on the form;
+   4. the Home subtitle "Produtos, serviços e desapegos do Cecap e dos bairros vizinhos" (becomes something with no neighborhood name, like "Produtos, serviços e desapegos perto de você").
+2. The "Cecap Marketplace" brand stays.
 
-## Dados existentes
+## Existing data
 
-1. Usuários sem bairro ligado (os `other` de hoje) ganham bairro: a migration cria os bairros que faltam a partir do bairro, cidade e UF já gravados no usuário (que vieram do ViaCEP no cadastro). Usuário sem bairro gravado recebe o bairro "cidade toda" da sua cidade.
-2. Anúncios sem bairro recebem o bairro do dono, como foi feito na migração anterior.
-3. Visibilidade do contato: conforme o item 4.7 das regras.
-4. A coluna de situação dos bairros (`tier`) e o tipo `neighborhood_tier` saem.
+1. Users with no linked neighborhood (today's `other` ones) get a neighborhood: the migration creates the missing neighborhoods from the neighborhood, city and UF already stored on the user (which came from ViaCEP at sign-up). A user with no stored neighborhood receives the "whole city" neighborhood of their city.
+2. Listings with no neighborhood receive the owner's neighborhood, as was done in the earlier migration.
+3. Contact visibility: according to item 4.7 of the rules.
+4. The neighborhoods' status column (`tier`) and the `neighborhood_tier` type go away.
 
-## Seed, documentação e testes
+## Seed, documentation and tests
 
-1. **Seed:** contas em pelo menos três bairros, sendo dois vizinhos (Parque Cecap e Vila Barros) e um não vizinho (Vila Miriam), mais uma conta de cidade com CEP único. Anúncios nas duas visibilidades. Um bairro com menos de N anúncios, para o complemento automático aparecer.
-2. **Guia de testes e Postman:** cobrem os três alcances do feed, o complemento, a regra do contato (mesmo bairro vê, outro bairro não vê, visitante não vê) e a publicação liberada para qualquer bairro.
-3. **`AGENTS.md`:** a seção "Domain rules" e a descrição do projeto são reescritas para o novo modelo. Não sobra menção a `cecap`/`satellite`/`other` como regra.
-4. **Skills do fluxo** (`nova-historia`, `implementar-historia`): revisar exemplos que citam a regra antiga.
-5. A spec `2026-10-30-bairros-cecap-design.md` ganha no topo um aviso de que foi substituída por esta.
+1. **Seed:** accounts in at least three neighborhoods, two of them neighbors (Parque Cecap and Vila Barros) and one non-neighbor (Vila Miriam), plus a single-CEP city account. Listings in both visibilities. A neighborhood with fewer than N listings, so the automatic fill-in shows up.
+2. **Test guide and Postman:** they cover the three feed scopes, the fill-in, the contact rule (same neighborhood sees, another neighborhood does not, visitor does not) and publishing allowed for any neighborhood.
+3. **`AGENTS.md`:** the "Domain rules" section and the project description are rewritten for the new model. No mention of `cecap`/`satellite`/`other` remains as a rule.
+4. **Flow skills** (`nova-historia`, `implementar-historia`): review examples that cite the old rule.
+5. The spec `2026-10-30-bairros-cecap-design.md` gains at the top a notice that it was replaced by this one.
 
-## Restrições
+## Constraints
 
-1. Seguir a arquitetura atual: portas em `internal/service/ports.go`, memstores nos testes de serviço, regras nos services e handlers finos, JSON em `snake_case`, erros `{"error","field"}`.
-2. Migrations novas e numeradas a partir de `000011`. Nunca editar as aplicadas. Remover valores de enum no Postgres exige trocar o tipo (não existe `DROP VALUE`).
-3. Entrada inválida nunca resulta em 500.
-4. `make up`, `make seed`, `make test` e a collection do Postman continuam funcionando ao final.
-5. Sem novas dependências Go ou npm sem perguntar.
+1. Follow the current architecture: ports in `internal/service/ports.go`, memstores in the service tests, rules in the services and thin handlers, JSON in `snake_case`, errors `{"error","field"}`.
+2. New migrations numbered from `000011`. Never edit the applied ones. Removing enum values in Postgres requires swapping the type (there is no `DROP VALUE`).
+3. Invalid input never results in a 500.
+4. `make up`, `make seed`, `make test` and the Postman collection keep working at the end.
+5. No new Go or npm dependencies without asking.
 
-## Ordem em relação ao Roadmap
+## Order relative to the Roadmap
 
-1. A história #20 (Home com visual novo, PR #25) termina primeiro, como está, sem textos novos que citem "Cecap e bairros vizinhos".
-2. Esta spec vira uma ou mais histórias, que entram no Roadmap logo depois da #20 e antes da #16.
+1. Story #20 (Home with a new look, PR #25) finishes first, as it is, with no new texts that cite "Cecap and neighboring neighborhoods".
+2. This spec becomes one or more stories, which enter the Roadmap right after #20 and before #16.
 
-## Decisões tomadas pelo dono do produto
+## Decisions made by the product owner
 
-1. O app abre para qualquer bairro. O Cecap deixa de ser regra.
-2. Feed com "Meu bairro" (padrão), "Bairros vizinhos" e "Todos".
-3. Vizinho é quem faz fronteira. As fronteiras virão de um script futuro do dono e não são prioridade agora.
-4. Abaixo de N anúncios no bairro, o feed completa com os vizinhos.
-5. Contato "Só do meu bairro" ou "Todos". "Todos" quer dizer todos com conta, e sem conta ninguém vê.
-6. Cadastro completo: nome, e-mail confirmado, telefone ou WhatsApp e CEP com bairro. Complemento opcional.
-7. CEP sem bairro: a cidade inteira vira o bairro.
-8. Nome e identidade ficam por enquanto.
-9. Ordem: #20 primeiro, depois esta.
-10. Na migração, `cecap_only` vira "Só do meu bairro" mesmo quando isso troca o público do contato (regra 4.7.4).
+1. The app opens to any neighborhood. Cecap stops being a rule.
+2. A feed with "Meu bairro" (default), "Bairros vizinhos" and "Todos".
+3. A neighbor is one that shares a border. The borders will come from a future script by the owner and are not a priority now.
+4. Below N listings in the neighborhood, the feed fills in with the neighbors.
+5. Contact "Só do meu bairro" or "Todos". "Todos" means everyone with an account, and without an account nobody sees it.
+6. A complete sign-up: name, confirmed email, phone or WhatsApp and a CEP with a neighborhood. Complement optional.
+7. A CEP with no neighborhood: the whole city becomes the neighborhood.
+8. The name and identity stay for now.
+9. Order: #20 first, then this one.
+10. In the migration, `cecap_only` becomes "Só do meu bairro" even when that swaps the contact's audience (rule 4.7.4).
 
-## Decisões tomadas por mim (não pelo dono do produto)
+## Decisions made by me (not by the product owner)
 
-1. N inicial = 8, configurável por variável de ambiente.
-2. Sem login, o feed abre em "Todos" e o seletor de alcance não aparece.
-3. A escolha de alcance fica guardada no aparelho (navegador), não na conta.
-4. O complemento automático considera a categoria escolhida e avisa na tela que completou.
-5. "Só do meu bairro" é o padrão para anúncios novos.
-6. Condomínio, bloco e apartamento saem do cadastro e do banco.
-7. Fronteiras iniciais: Parque Cecap–Vila Barros e Parque Cecap–Vila Fátima.
-8. A mensagem de contato oculto cita o nome do bairro do anúncio.
-9. Grafias diferentes do mesmo bairro viram bairros separados, sem tabela de apelidos (regra 1.6).
-10. CEP sem bairro em cidade grande também vira "cidade toda" (regra 1.7).
+1. Initial N = 8, configurable through an environment variable.
+2. Signed out, the feed opens on "Todos" and the scope selector does not appear.
+3. The scope choice is stored on the device (the browser), not in the account.
+4. The automatic fill-in considers the chosen category and warns on screen that it filled in.
+5. "Só do meu bairro" is the default for new listings. (Later reversed: the default became "Todos"; see `docs/regras/anuncios.md`.)
+6. Condominium, block and apartment leave the sign-up and the database.
+7. Initial borders: Parque Cecap–Vila Barros and Parque Cecap–Vila Fátima.
+8. The hidden-contact message cites the name of the listing's neighborhood.
+9. Different spellings of the same neighborhood become separate neighborhoods, with no alias table (rule 1.6).
+10. A CEP with no neighborhood in a big city also becomes "whole city" (rule 1.7).
 
-## Deixado para quem construir
+## Left to whoever builds it
 
-1. Nomes de tabelas, colunas e valores de enum. Sugestões: `neighborhoods.kind` (`bairro` | `cidade`), `neighborhood_borders (a_id, b_id)` com `a_id < b_id`, visibilidade `neighborhood_only` | `registered`.
-2. O formato do parâmetro de alcance na API (por exemplo `GET /listings?scope=bairro|vizinhos|todos`) e como o feed responde que completou com vizinhos.
-3. Como a paginação funciona com o complemento automático, desde que os do próprio bairro venham antes e nenhum anúncio se repita entre páginas.
-4. Visual do seletor de alcance e do aviso de complemento, seguindo o visual da #20.
-5. Como dividir em histórias e subtarefas.
+1. Names of tables, columns and enum values. Suggestions: `neighborhoods.kind` (`bairro` | `cidade`), `neighborhood_borders (a_id, b_id)` with `a_id < b_id`, visibility `neighborhood_only` | `registered`.
+2. The format of the scope parameter in the API (for example `GET /listings?scope=bairro|vizinhos|todos`) and how the feed reports that it filled in with neighbors.
+3. How pagination works with the automatic fill-in, as long as the neighborhood's own come first and no listing repeats between pages.
+4. The look of the scope selector and of the fill-in notice, following the look of #20.
+5. How to divide into stories and subtasks.

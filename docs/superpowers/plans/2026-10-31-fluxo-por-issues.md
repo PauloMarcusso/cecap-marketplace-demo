@@ -1,41 +1,41 @@
-# Fluxo de trabalho por issues — plano de implementação
+# Issue-driven workflow — implementation plan
 
-> **Nota (2026-11-12):** a label `pronta` foi aposentada a pedido do dono no chat (história #151). O pedido do dono para implementar já é a aprovação; as menções a ela abaixo são históricas.
+> **Note (2026-11-12):** the `pronta` label (ready) was retired at the owner's request in the chat (story #151). The owner's request to implement is already the approval; the mentions of it below are historical. Issue and PR numbers refer to the original private repository.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** O Claude Code passa a pegar histórias (issues com sub-issues) do GitHub e levá-las sozinho até o PR, guiado por duas skills do projeto e contido por guardrails mecânicos.
+**Goal:** Claude Code starts picking up stories (GitHub issues with sub-issues) and carries them on its own to the PR, guided by two project skills and contained by mechanical guardrails.
 
-**Architecture:** Os modelos de issue em `.github/ISSUE_TEMPLATE/` são a fonte única das seções. Um validador em Python, disparado por uma GitHub Action ao receber a label `pronta`, confere a história e as sub-issues contra esses modelos. Hooks `PreToolUse` do Claude Code (scripts shell em `.claude/hooks/`) bloqueiam o que nunca pode acontecer. As skills `nova-historia` e `implementar-historia` em `.claude/skills/` descrevem a conversa de criação e o fluxo de execução.
+**Architecture:** The issue templates in `.github/ISSUE_TEMPLATE/` are the single source of the sections. A Python validator, triggered by a GitHub Action when the `pronta` label is received, checks the story and the sub-issues against those templates. Claude Code `PreToolUse` hooks (shell scripts in `.claude/hooks/`) block what must never happen. The skills `nova-historia` and `implementar-historia` in `.claude/skills/` describe the creation conversation and the execution flow.
 
-**Tech Stack:** GitHub Issues (sub-issues e dependências nativas), GitHub Actions, `gh` ≥ 2.102, Python 3 (só a biblioteca padrão), bash, `jq`, hooks e skills do Claude Code.
+**Tech Stack:** GitHub Issues (native sub-issues and dependencies), GitHub Actions, `gh` ≥ 2.102, Python 3 (standard library only), bash, `jq`, Claude Code hooks and skills.
 
 **Spec:** `docs/superpowers/specs/2026-10-31-fluxo-por-issues-design.md`
 
 ## Global Constraints
 
-- Texto de issues, skills, comentários, mensagens de bloqueio e scripts em português. O `AGENTS.md` continua em inglês.
-- Nenhuma dependência Go ou npm nova. Python só com a biblioteca padrão. Os scripts shell só usam o que já existe na máquina e no runner: `bash`, `git`, `gh`, `jq`.
-- Não mexer em `.remember/` nem em `.superpowers/`.
-- As skills são autossuficientes: nada de referência a plugins instalados só na máquina do dono, como o superpowers.
-- Labels exatas: `historia`, `subtarefa`, `pronta`. Branch das histórias: `historia/<número>-<slug>`.
-- Seções exatas da história, nesta ordem: `## Problema`, `## Objetivo`, `## Decisões tomadas`, `## Decisões abertas`, `## Fora do escopo`, `## Critérios de aceite`, `## Referências`, `## Subtarefas`.
-- Seções exatas da subtarefa, nesta ordem: `## O que muda`, `## Onde o fluxo passa`, `## Critérios de aceite e testes esperados`, `## Cuidados`.
-- "Decisões abertas" pronta para implementar = o texto "Nenhuma", ignorando caixa, espaços, marcador de lista e ponto final.
-- `pronta` vai só na história. Só o dono a adiciona.
-- O merge é sempre do dono. Nada neste plano faz merge.
+- Text of issues, skills, comments, blocking messages and scripts in Portuguese (at the time of this plan; the documentation has since been translated to English). `AGENTS.md` stays in English.
+- No new Go or npm dependency. Python with the standard library only. The shell scripts only use what already exists on the machine and the runner: `bash`, `git`, `gh`, `jq`.
+- Do not touch `.remember/` nor `.superpowers/`.
+- The skills are self-sufficient: no reference to plugins installed only on the owner's machine, such as superpowers.
+- Exact labels: `historia`, `subtarefa`, `pronta`. Story branch: `historia/<number>-<slug>`.
+- Exact story sections, in this order: `## Problema`, `## Objetivo`, `## Decisões tomadas`, `## Decisões abertas`, `## Fora do escopo`, `## Critérios de aceite`, `## Referências`, `## Subtarefas`.
+- Exact subtask sections, in this order: `## O que muda`, `## Onde o fluxo passa`, `## Critérios de aceite e testes esperados`, `## Cuidados`.
+- "Open decisions" ready to implement = the text "Nenhuma", ignoring case, spaces, list marker and final period.
+- `pronta` goes only on the story. Only the owner adds it.
+- Merging is always the owner's. Nothing in this plan merges.
 
 ## Review Focus
 
-1. **Hook bloqueando leitura legítima.** `gh issue list --label pronta`, `gh issue view 12 --json labels` e `gh search issues label:pronta` precisam passar. Só escrever `pronta` é bloqueado. Coberto na Task 2.
-2. **Push da `main` disfarçado.** `git push` sem argumentos ou `git push -u origin HEAD` estando na `main`, `git push origin HEAD:main`, `git push origin main --force`: todos bloqueados. Já `git push origin historia/12-x` estando na `main` passa. Coberto na Task 2.
-3. **Seção "preenchida" só com o comentário do modelo.** Uma seção cujo único conteúdo é o `<!-- ... -->` do modelo conta como vazia, e "Nenhuma." ou "- nenhuma" contam como "Nenhuma". Coberto na Task 1.
-4. **História sem sub-issue, ou `pronta` numa subtarefa.** As duas recebem recusa, remoção da label e comentário. Coberto na Task 1.
-5. **Checagem antes do PR sem `node_modules`.** O hook bloqueia com uma mensagem que diz o que rodar (`npm ci` em `frontend/`), em vez de um erro críptico. Coberto na Task 2.
+1. **A hook blocking legitimate reads.** `gh issue list --label pronta`, `gh issue view 12 --json labels` and `gh search issues label:pronta` must pass. Only writing `pronta` is blocked. Covered in Task 2.
+2. **A disguised push to `main`.** `git push` with no arguments or `git push -u origin HEAD` while on `main`, `git push origin HEAD:main`, `git push origin main --force`: all blocked. But `git push origin historia/12-x` while on `main` passes. Covered in Task 2.
+3. **A section "filled" only with the template's comment.** A section whose only content is the template's `<!-- ... -->` counts as empty, and "Nenhuma." or "- nenhuma" count as "Nenhuma". Covered in Task 1.
+4. **A story with no sub-issue, or `pronta` on a subtask.** Both are refused, with the label removed and a comment. Covered in Task 1.
+5. **The pre-PR check without `node_modules`.** The hook blocks with a message that says what to run (`npm ci` in `frontend/`), instead of a cryptic error. Covered in Task 2.
 
 ---
 
-### Task 1: Modelos de issue, validador e Action
+### Task 1: Issue templates, validator and Action
 
 **Files:**
 - Create: `.github/ISSUE_TEMPLATE/historia.md`
@@ -46,13 +46,13 @@
 
 **Interfaces:**
 - Produces:
-  - `secoes_do_modelo(caminho: str) -> list[str]`: os títulos `## ` do modelo, em ordem, sem o `## `.
-  - `problemas_da_historia(corpo: str, labels: list[str], subtarefas: list[dict]) -> list[str]`, em que cada subtarefa é `{"number": int, "body": str}`. Devolve mensagens em português; lista vazia significa válida.
-  - CLI `python3 .github/scripts/validar_issue.py <número>`: lê a issue e as sub-issues com `gh issue view --json body,labels,subIssues` (e o corpo de cada sub-issue). Se houver problemas, remove `pronta` (`gh issue edit --remove-label pronta`), comenta a lista e sai com código 1. Se não houver, comenta "Validação ok" e sai com 0.
+  - `secoes_do_modelo(caminho: str) -> list[str]`: the `## ` headings of the template, in order, without the `## `.
+  - `problemas_da_historia(corpo: str, labels: list[str], subtarefas: list[dict]) -> list[str]`, where each subtask is `{"number": int, "body": str}`. Returns messages in Portuguese; an empty list means valid.
+  - CLI `python3 .github/scripts/validar_issue.py <number>`: reads the issue and the sub-issues with `gh issue view --json body,labels,subIssues` (and the body of each sub-issue). If there are problems, it removes `pronta` (`gh issue edit --remove-label pronta`), comments the list and exits with code 1. If there are none, it comments "Validação ok" and exits with 0.
 
-- [ ] **Step 1: Criar os modelos.** Front matter do GitHub com `name`, `about`, `labels` (`historia` ou `subtarefa`) e `title: ""`. Depois, as seções exatas das Global Constraints. Em cada seção, um comentário `<!-- ... -->` curto dizendo o que escrever, tirado das tabelas de `## Formato das issues` da spec. Em "Decisões abertas", o comentário diz para escrever "Nenhuma" quando não houver. Em "Onde o fluxo passa", diz "pontos de partida para ler, não código".
+- [ ] **Step 1: Create the templates.** GitHub front matter with `name`, `about`, `labels` (`historia` or `subtarefa`) and `title: ""`. Then the exact sections from the Global Constraints. In each section, a short `<!-- ... -->` comment saying what to write, taken from the tables in `## Issue format` of the spec. In "Decisões abertas", the comment says to write "Nenhuma" when there is none. In "Onde o fluxo passa", it says "starting points to read, not code".
 
-- [ ] **Step 2: Escrever os testes que falham** em `test_validar_issue.py` (`unittest`, carregando os modelos reais do repositório):
+- [ ] **Step 2: Write the failing tests** in `test_validar_issue.py` (`unittest`, loading the repository's real templates):
 
 ```python
 def test_secoes_vem_dos_modelos(self):
@@ -91,15 +91,15 @@ def test_pronta_fora_de_historia_recusa(self):
     self.assertEqual(p, ["A label pronta só vale para histórias (label historia)."])
 ```
 
-`historia_ok(...)` e `sub_ok(n, ...)` montam corpos a partir das seções dos modelos, com conteúdo de exemplo, e permitem trocar o conteúdo de uma seção ou omiti-la.
+`historia_ok(...)` and `sub_ok(n, ...)` build bodies from the templates' sections, with example content, and allow swapping the content of one section or omitting it.
 
-- [ ] **Step 3: Rodar e ver falhar.** `python3 -m unittest discover -s .github/scripts -v` → FAIL (`ModuleNotFoundError` ou `NameError`).
+- [ ] **Step 3: Run and watch it fail.** `python3 -m unittest discover -s .github/scripts -v` → FAIL (`ModuleNotFoundError` or `NameError`).
 
-- [ ] **Step 4: Implementar `validar_issue.py`.** Para dividir o corpo em seções, usar os títulos `## `. Para julgar o conteúdo, remover os comentários HTML e os espaços. O caminho dos modelos é relativo à raiz do repositório (`Path(__file__).parents[2]`).
+- [ ] **Step 4: Implement `validar_issue.py`.** To split the body into sections, use the `## ` headings. To judge the content, remove the HTML comments and the spaces. The templates' path is relative to the repository root (`Path(__file__).parents[2]`).
 
-- [ ] **Step 5: Rodar e ver passar.** Mesmo comando → todos os testes OK.
+- [ ] **Step 5: Run and watch it pass.** Same command → all tests OK.
 
-- [ ] **Step 6: Criar a Action.** Disparo `on: issues: types: [labeled]`, com `if: github.event.label.name == 'pronta'`, `permissions: issues: write, contents: read`. Passos: `actions/checkout`, depois `python3 .github/scripts/validar_issue.py ${{ github.event.issue.number }}` com `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` e `GH_REPO: ${{ github.repository }}`. Comentário no topo do arquivo: eventos de issue rodam a versão do workflow que está na branch padrão, então a Action só vale depois do merge.
+- [ ] **Step 6: Create the Action.** Trigger `on: issues: types: [labeled]`, with `if: github.event.label.name == 'pronta'`, `permissions: issues: write, contents: read`. Steps: `actions/checkout`, then `python3 .github/scripts/validar_issue.py ${{ github.event.issue.number }}` with `GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}` and `GH_REPO: ${{ github.repository }}`. A comment at the top of the file: issue events run the version of the workflow that is on the default branch, so the Action only takes effect after the merge.
 
 - [ ] **Step 7: Commit.**
 
@@ -108,7 +108,7 @@ git add .github
 git commit -m "feat: modelos de issue e validação da label pronta"
 ```
 
-### Task 2: Hooks do Claude Code
+### Task 2: Claude Code hooks
 
 **Files:**
 - Create: `.claude/settings.json`
@@ -117,20 +117,20 @@ git commit -m "feat: modelos de issue e validação da label pronta"
 - Test: `.claude/hooks/testar-hooks.sh`
 
 **Interfaces:**
-- Consumes: nada das outras tasks.
-- Produces: o contrato dos hooks do Claude Code. O JSON do evento chega pela entrada padrão (`tool_name`; `tool_input.command` no Bash, `tool_input.file_path` no Edit e no Write; `cwd`). Saída 0 deixa passar. Saída 2 bloqueia, e o que sair em stderr é mostrado ao Claude.
+- Consumes: nothing from the other tasks.
+- Produces: the Claude Code hooks contract. The event JSON arrives on standard input (`tool_name`; `tool_input.command` in Bash, `tool_input.file_path` in Edit and Write; `cwd`). Exit 0 lets it pass. Exit 2 blocks, and whatever goes to stderr is shown to Claude.
 
-- [ ] **Step 1: Escrever o teste que falha** `testar-hooks.sh`. Ele monta o JSON de cada caso, chama o hook e confere o código de saída. Os casos usam um repositório git temporário quando precisam de branch atual ou de `origin/main`. Casos obrigatórios:
+- [ ] **Step 1: Write the failing test** `testar-hooks.sh`. It builds the JSON of each case, calls the hook and checks the exit code. The cases use a temporary git repository when they need a current branch or `origin/main`. Required cases:
 
-| Hook | Entrada | Esperado |
+| Hook | Input | Expected |
 |---|---|---|
 | bash | `git push origin main` | 2 |
 | bash | `git push origin HEAD:main` | 2 |
 | bash | `git push --force origin main` | 2 |
-| bash | `git push` estando na `main` | 2 |
-| bash | `git push -u origin HEAD` estando na `main` | 2 |
-| bash | `git push -u origin historia/12-ci` estando na `main` | 0 |
-| bash | `git push` estando em `historia/12-ci` | 0 |
+| bash | `git push` while on `main` | 2 |
+| bash | `git push -u origin HEAD` while on `main` | 2 |
+| bash | `git push -u origin historia/12-ci` while on `main` | 0 |
+| bash | `git push` while on `historia/12-ci` | 0 |
 | bash | `gh pr merge 5 --squash` | 2 |
 | bash | `gh api -X PUT repos/o/r/pulls/5/merge` | 2 |
 | bash | `gh issue edit 12 --add-label pronta` | 2 |
@@ -139,30 +139,30 @@ git commit -m "feat: modelos de issue e validação da label pronta"
 | bash | `gh issue list --label pronta` | 0 |
 | bash | `gh issue view 12 --json labels` | 0 |
 | bash | `gh issue edit 12 --add-label historia` | 0 |
-| bash | `gh pr create ...` com checagens passando (stubs) | 0 |
-| bash | `gh pr create ...` com `gofmt -l` listando arquivo (stub) | 2 |
-| bash | `gh pr create ...` sem `frontend/node_modules` | 2, com stderr contendo `npm ci` |
-| migrations | Edit em migration que existe na `origin/main` | 2 |
-| migrations | Write de migration nova (`000010_x.up.sql`) | 0 |
-| migrations | Edit fora de `backend/internal/database/migrations/` | 0 |
+| bash | `gh pr create ...` with checks passing (stubs) | 0 |
+| bash | `gh pr create ...` with `gofmt -l` listing a file (stub) | 2 |
+| bash | `gh pr create ...` without `frontend/node_modules` | 2, with stderr containing `npm ci` |
+| migrations | Edit on a migration that exists on `origin/main` | 2 |
+| migrations | Write of a new migration (`000010_x.up.sql`) | 0 |
+| migrations | Edit outside `backend/internal/database/migrations/` | 0 |
 
-Para os casos de `gh pr create`, os comandos de checagem precisam poder ser trocados por stubs. O jeito sugerido: o hook lê de variáveis de ambiente (por exemplo `GUARDA_GOFMT`, `GUARDA_GOVET`, `GUARDA_LINT`) os comandos a rodar, com os reais como padrão.
+For the `gh pr create` cases, the check commands must be replaceable by stubs. The suggested way: the hook reads the commands to run from environment variables (for example `GUARDA_GOFMT`, `GUARDA_GOVET`, `GUARDA_LINT`), with the real ones as the default.
 
-- [ ] **Step 2: Rodar e ver falhar.** `bash .claude/hooks/testar-hooks.sh` → falhas, porque os hooks não existem.
+- [ ] **Step 2: Run and watch it fail.** `bash .claude/hooks/testar-hooks.sh` → failures, because the hooks do not exist.
 
-- [ ] **Step 3: Implementar `guarda-bash.sh`.**
-  - Ler o comando com `jq`. Se a entrada vier malformada, deixar passar com um aviso em stderr, para não travar a sessão.
-  - Cada bloqueio explica em português o motivo e o que fazer. Por exemplo: "O merge é sempre do dono: abra o PR e pare".
-  - Checagens antes do `gh pr create`, rodadas a partir da raiz do repositório:
-    - `gofmt -l .` em `backend/` deve sair vazio;
-    - `go vet ./...` em `backend/`;
-    - `npm run lint` em `frontend/` deve sair com código 0 (avisos não bloqueiam).
+- [ ] **Step 3: Implement `guarda-bash.sh`.**
+  - Read the command with `jq`. If the input arrives malformed, let it pass with a warning on stderr, so as not to lock the session.
+  - Each block explains in Portuguese the reason and what to do. For example: "O merge é sempre do dono: abra o PR e pare" (merging is always the owner's: open the PR and stop).
+  - Checks before `gh pr create`, run from the repository root:
+    - `gofmt -l .` in `backend/` must come out empty;
+    - `go vet ./...` in `backend/`;
+    - `npm run lint` in `frontend/` must exit with code 0 (warnings do not block).
 
-- [ ] **Step 4: Implementar `guarda-migrations.sh`.** O caminho é relativo à raiz do repositório. Bloquear se o arquivo estiver em `backend/internal/database/migrations/` e existir em `origin/main` (`git cat-file -e origin/main:<caminho>`). A mensagem lembra a regra do `AGENTS.md`: criar o próximo par numerado.
+- [ ] **Step 4: Implement `guarda-migrations.sh`.** The path is relative to the repository root. Block if the file is in `backend/internal/database/migrations/` and exists on `origin/main` (`git cat-file -e origin/main:<path>`). The message recalls the `AGENTS.md` rule: create the next numbered pair.
 
-- [ ] **Step 5: Registrar os hooks em `.claude/settings.json`.** `PreToolUse` com o matcher `Bash` para `guarda-bash.sh` e `Edit|Write|MultiEdit` para `guarda-migrations.sh`. O comando é `"$CLAUDE_PROJECT_DIR"/.claude/hooks/<script>`, com um timeout de pelo menos 300 s no `guarda-bash.sh` por causa do lint. Os scripts precisam de `chmod +x`.
+- [ ] **Step 5: Register the hooks in `.claude/settings.json`.** `PreToolUse` with the matcher `Bash` for `guarda-bash.sh` and `Edit|Write|MultiEdit` for `guarda-migrations.sh`. The command is `"$CLAUDE_PROJECT_DIR"/.claude/hooks/<script>`, with a timeout of at least 300 s on `guarda-bash.sh` because of the lint. The scripts need `chmod +x`.
 
-- [ ] **Step 6: Rodar e ver passar.** `bash .claude/hooks/testar-hooks.sh` → todos os casos OK. Depois, numa sessão real do Claude Code nesse checkout, tentar `gh pr merge 999` e confirmar que vem a mensagem de bloqueio.
+- [ ] **Step 6: Run and watch it pass.** `bash .claude/hooks/testar-hooks.sh` → all cases OK. Then, in a real Claude Code session in this checkout, try `gh pr merge 999` and confirm that the blocking message appears.
 
 - [ ] **Step 7: Commit.**
 
@@ -177,25 +177,25 @@ git commit -m "feat: hooks que bloqueiam push na main, merge, label pronta e edi
 - Create: `.claude/skills/nova-historia/SKILL.md`
 
 **Interfaces:**
-- Consumes: os modelos da Task 1 (seções e comentários de orientação).
-- Produces: histórias e subtarefas no GitHub com as labels `historia` e `subtarefa`, as subtarefas ligadas como sub-issues (`gh issue create --parent`), as dependências (`--blocked-by`) e a história incluída na issue "Roadmap" (Task 5).
+- Consumes: the templates from Task 1 (sections and guidance comments).
+- Produces: stories and subtasks on GitHub with the labels `historia` and `subtarefa`, the subtasks linked as sub-issues (`gh issue create --parent`), the dependencies (`--blocked-by`) and the story included in the "Roadmap" issue (Task 5).
 
-- [ ] **Step 1: Escrever o `SKILL.md`.**
-  - Front matter: `name: nova-historia` e uma `description` que faça o Claude carregar a skill quando o dono pedir para criar, escrever, detalhar ou quebrar uma história ou issue.
-  - O corpo cobre, nesta ordem, o que está em `## Criação de histórias` da spec:
-    1. Ler o `AGENTS.md`, as specs relevantes e o código antes de perguntar.
-    2. Uma pergunta por vez ao dono, só sobre o que o repositório não responde.
-    3. Preencher as seções a partir dos modelos em `.github/ISSUE_TEMPLATE/`, sem copiar a lista de seções para dentro da skill.
-    4. Escrever as subtarefas pequenas o bastante para uma sessão de subagente, na ordem de execução, sem código pronto.
-    5. Mostrar o rascunho completo e esperar o "ok" do dono.
-    6. Criar no GitHub nesta ordem: a história, as subtarefas como sub-issues, as dependências, a lista "Subtarefas" no corpo da história e a inclusão no roadmap na posição que o dono indicar.
-    7. Nunca adicionar `pronta`, e lembrar o dono de que essa aprovação é dele.
-  - Incluir:
-    - a regra "a história é a spec quando o assunto cabe nela" e o caso em que se cria um arquivo em `docs/superpowers/specs/`;
-    - o critério para dividir em duas histórias: o PR ficaria grande demais para revisar de uma vez;
-    - os anti-objetivos da spec que se aplicam: nada de código na issue, nada de decisão duplicada entre issue e spec.
+- [ ] **Step 1: Write the `SKILL.md`.**
+  - Front matter: `name: nova-historia` and a `description` that makes Claude load the skill when the owner asks to create, write, detail or break down a story or issue.
+  - The body covers, in this order, what is in `## Story creation` of the spec:
+    1. Read `AGENTS.md`, the relevant specs and the code before asking.
+    2. One question at a time to the owner, only about what the repository does not answer.
+    3. Fill in the sections from the templates in `.github/ISSUE_TEMPLATE/`, without copying the list of sections into the skill.
+    4. Write the subtasks small enough for a subagent session, in execution order, with no ready-made code.
+    5. Show the complete draft and wait for the owner's "ok".
+    6. Create on GitHub in this order: the story, the subtasks as sub-issues, the dependencies, the "Subtarefas" list in the story body and the inclusion on the roadmap at the position the owner indicates.
+    7. Never add `pronta`, and remind the owner that this approval is theirs.
+  - Include:
+    - the rule "the story is the spec when the subject fits in it" and the case in which a file in `docs/superpowers/specs/` is created;
+    - the criterion to split into two stories: the PR would be too big to review at once;
+    - the spec's anti-goals that apply: no code in the issue, no decision duplicated between issue and spec.
 
-- [ ] **Step 2: Verificar.** Reler o `SKILL.md` contra `## Criação de histórias` e `## Formato das issues` da spec: cada passo e cada regra têm uma instrução correspondente, e nenhum comando `gh` usado na skill inclui `pronta`.
+- [ ] **Step 2: Verify.** Re-read the `SKILL.md` against `## Story creation` and `## Issue format` of the spec: each step and each rule has a corresponding instruction, and no `gh` command used in the skill includes `pronta`.
 
 - [ ] **Step 3: Commit.**
 
@@ -212,35 +212,35 @@ git commit -m "feat: skill nova-historia"
 - Create: `.claude/skills/implementar-historia/revisor.md`
 
 **Interfaces:**
-- Consumes: as labels e os modelos da Task 1, os bloqueios da Task 2 (a skill não tenta contorná-los) e a issue "Roadmap" da Task 5.
+- Consumes: the labels and templates from Task 1, the blocks from Task 2 (the skill does not try to get around them) and the "Roadmap" issue from Task 5.
 - Produces:
-  - o comentário de progresso, que começa com o marcador `<!-- progresso-historia -->` e traz a subtarefa concluída (`#N`), os commits, as decisões tomadas e a próxima subtarefa;
-  - o PR, com `Closes #história` e `Closes #N` de cada subtarefa, a tabela "Critério de aceite | Evidência" e a seção "Não verificado".
+  - the progress comment, which starts with the marker `<!-- progresso-historia -->` and carries the completed subtask (`#N`), the commits, the decisions made and the next subtask;
+  - the PR, with `Closes #story` and `Closes #N` for each subtask, the "Critério de aceite | Evidência" table and the "Não verificado" section.
 
-- [ ] **Step 1: Escrever o `SKILL.md`.**
-  - Front matter: `name: implementar-historia` e uma `description` que faça o Claude carregar a skill quando o pedido for implementar uma história, uma issue, uma subtarefa ou "a próxima" do roadmap.
-  - O corpo segue os 9 passos de `## Fluxo de execução` da spec, com os comandos `gh` de cada um. Por exemplo, a próxima história é a primeira da issue "Roadmap" que esteja aberta, com `pronta` e `blockedBy` sem issue aberta, conferindo com `gh issue view --json`.
-  - Incluir:
-    - a lista de "Quando parar e perguntar";
-    - a regra de decidir e registrar fora desses casos;
-    - a retomada pelos comentários com o marcador;
-    - o push do branch da história depois de cada subtarefa;
-    - a ordem das subtarefas, que é a ordem de `subIssues`;
-    - a definição de pronto do `AGENTS.md`;
-    - "nunca fazer merge".
-  - Deixar claro que, se um hook bloquear algo, a skill não tenta contornar: ela entende a mensagem e segue o que ela diz, ou pergunta ao dono.
+- [ ] **Step 1: Write the `SKILL.md`.**
+  - Front matter: `name: implementar-historia` and a `description` that makes Claude load the skill when the request is to implement a story, an issue, a subtask or "the next one" on the roadmap.
+  - The body follows the 9 steps of `## Execution flow` of the spec, with the `gh` commands of each. For example, the next story is the first one in the "Roadmap" issue that is open, with `pronta` and `blockedBy` with no open issue, checking with `gh issue view --json`.
+  - Include:
+    - the list of "When to stop and ask";
+    - the rule of deciding and recording outside those cases;
+    - resuming through the comments with the marker;
+    - pushing the story's branch after each subtask;
+    - the order of the subtasks, which is the order of `subIssues`;
+    - the definition of done from `AGENTS.md`;
+    - "never merge".
+  - Make clear that, if a hook blocks something, the skill does not try to get around it: it understands the message and follows what it says, or asks the owner.
 
-- [ ] **Step 2: Escrever `implementador.md`.** É o modelo de briefing do subagente que implementa uma subtarefa.
-  - **Entradas:** o texto da sub-issue, os trechos da história que se aplicam (critérios de aceite, fora do escopo, decisões), o que as subtarefas anteriores já fizeram e o branch.
-  - **Pedidos:** ler primeiro o fluxo indicado em "Onde o fluxo passa", trabalhar com testes primeiro, rodar os testes que tocou, fazer commit referenciando `#N` e não criar subagentes.
-  - **Relatório:** status (`FEITO`, `FEITO_COM_RESSALVAS`, `PRECISA_DE_CONTEXTO` ou `BLOQUEADO`), commits, testes rodados e dúvidas.
+- [ ] **Step 2: Write `implementador.md`.** It is the briefing template of the subagent that implements a subtask.
+  - **Inputs:** the sub-issue text, the parts of the story that apply (acceptance criteria, out of scope, decisions), what the earlier subtasks already did and the branch.
+  - **Requests:** first read the flow indicated in "Onde o fluxo passa", work test-first, run the tests it touched, commit referencing `#N` and not create subagents.
+  - **Report:** status (`DONE`, `DONE_WITH_CONCERNS`, `NEEDS_CONTEXT` or `BLOCKED`), commits, tests run and doubts.
 
-- [ ] **Step 3: Escrever `revisor.md`.** É o modelo de briefing do subagente que revisa.
-  - **Entradas:** o texto da sub-issue, os trechos da história e o diff do intervalo de commits.
-  - **Pedidos:** dar um veredito sobre cada critério de aceite com a evidência (teste ou trecho), apontar o que saiu do escopo, regras do domínio do `AGENTS.md` enfraquecidas e defeitos de correção, e não editar nada.
-  - **Relatório:** `APROVADO` ou uma lista de achados com arquivo, linha e motivo.
+- [ ] **Step 3: Write `revisor.md`.** It is the briefing template of the subagent that reviews.
+  - **Inputs:** the sub-issue text, the parts of the story and the diff of the commit range.
+  - **Requests:** give a verdict on each acceptance criterion with the evidence (a test or an excerpt), point out what went out of scope, `AGENTS.md` domain rules that were weakened and correctness defects, and not edit anything.
+  - **Report:** `APPROVED` or a list of findings with file, line and reason.
 
-- [ ] **Step 4: Verificar.** Reler os três arquivos contra `## Fluxo de execução`, `### Quando parar e perguntar` e `### Por regra` da spec: cada passo tem uma instrução, e nada pede para fazer merge, colocar `pronta` ou dar push na `main`.
+- [ ] **Step 4: Verify.** Re-read the three files against `## Execution flow`, `### When to stop and ask` and `### By rule` of the spec: each step has an instruction, and nothing asks to merge, put `pronta` or push to `main`.
 
 - [ ] **Step 5: Commit.**
 
@@ -249,33 +249,33 @@ git add .claude/skills/implementar-historia
 git commit -m "feat: skill implementar-historia"
 ```
 
-### Task 5: `AGENTS.md`, labels e issue Roadmap
+### Task 5: `AGENTS.md`, labels and the Roadmap issue
 
 **Files:**
-- Modify: `AGENTS.md` (seção `## Boundaries`)
+- Modify: `AGENTS.md` (section `## Boundaries`)
 
 **Interfaces:**
-- Consumes: os nomes das skills das Tasks 3 e 4.
+- Consumes: the skill names from Tasks 3 and 4.
 - Produces:
-  - as labels `historia`, `subtarefa` e `pronta` no repositório;
-  - a issue "Roadmap", fixada, que as duas skills usam.
+  - the labels `historia`, `subtarefa` and `pronta` in the repository;
+  - the "Roadmap" issue, pinned, which both skills use.
 
-- [ ] **Step 1: Apontar o fluxo no `AGENTS.md`.** Duas linhas em `## Boundaries`, em inglês:
-  - o trabalho é organizado em histórias (issues com sub-issues); criar uma usa a skill `nova-historia`, implementar usa `implementar-historia`, e a ordem está na issue "Roadmap" fixada;
-  - trabalho guiado por uma história não precisa de plano em `docs/superpowers/plans/`, porque a história e as subtarefas cumprem esse papel.
+- [ ] **Step 1: Point to the flow in `AGENTS.md`.** Two lines in `## Boundaries`, in English:
+  - work is organized in stories (issues with sub-issues); creating one uses the `nova-historia` skill, implementing uses `implementar-historia`, and the order is in the pinned "Roadmap" issue;
+  - work guided by a story does not need a plan in `docs/superpowers/plans/`, because the story and the subtasks fill that role.
 
-  Ajustar a linha que hoje manda escrever um plano para mudanças de vários passos, para que as duas regras não se contradigam.
+  Adjust the line that today says to write a plan for multi-step changes, so the two rules do not contradict each other.
 
-- [ ] **Step 2: Criar as labels.** Usar `gh label create` com `--force` para ser idempotente, cada uma com cor e descrição em português:
+- [ ] **Step 2: Create the labels.** Use `gh label create` with `--force` to be idempotent, each with a color and description in Portuguese:
   - `historia`: "Necessidade de ponta a ponta; vira um branch e um PR";
   - `subtarefa`: "Pedaço de uma história; sub-issue dela";
   - `pronta`: "Aprovada pelo dono para implementar (só na história)".
 
-  Verificar com `gh label list`.
+  Verify with `gh label list`.
 
-- [ ] **Step 3: Criar e fixar a issue "Roadmap".**
-  - **Corpo:** uma explicação curta (a ordem da lista é a ordem de implementação; a próxima história é a primeira aberta, com `pronta` e sem bloqueio; mudar a ordem é editar a lista). Depois, uma seção "Histórias" ainda vazia e uma seção "Próximas, ainda sem issue" com os seis projetos de `## Primeiras histórias` da spec, em texto e na ordem. Por fim, uma seção "Fora da sequência" com a trilha visual (`docs/ux-ui/`).
-  - Criar com `gh issue create` e fixar com `gh issue pin`. Verificar com `gh issue view <n> --json isPinned`.
+- [ ] **Step 3: Create and pin the "Roadmap" issue.**
+  - **Body:** a short explanation (the order of the list is the implementation order; the next story is the first open one, with `pronta` and no blocker; changing the order is editing the list). Then a still-empty "Histórias" section and a "Próximas, ainda sem issue" section with the six projects from `## First stories` of the spec, in text and in order. Finally, a "Fora da sequência" section with the visual track (`docs/ux-ui/`).
+  - Create with `gh issue create` and pin with `gh issue pin`. Verify with `gh issue view <n> --json isPinned`.
 
 - [ ] **Step 4: Commit.**
 
@@ -284,16 +284,16 @@ git add AGENTS.md
 git commit -m "docs: AGENTS.md aponta para o fluxo por histórias"
 ```
 
-### Task 6: PR deste projeto e primeira história (ao vivo com o dono)
+### Task 6: This project's PR and the first story (live with the owner)
 
-Esta task não vai para um subagente: o controlador a faz com o dono presente.
+This task does not go to a subagent: the controller does it with the owner present.
 
-- [ ] **Step 1: Definição de pronto.** Rodar `python3 -m unittest discover -s .github/scripts` e `bash .claude/hooks/testar-hooks.sh`. O resto do repositório não muda, então `make test` não é obrigatório; o PR diz isso.
-- [ ] **Step 2: Abrir o PR** para a `main`. O próprio `gh pr create` passa pelo hook da Task 2, que é a primeira prova real dele. O corpo do PR traz:
-  - o que foi entregue;
-  - uma tabela ligando cada item de `## Entregável deste projeto` da spec à evidência;
-  - um aviso de que a Action só roda depois do merge.
+- [ ] **Step 1: Definition of done.** Run `python3 -m unittest discover -s .github/scripts` and `bash .claude/hooks/testar-hooks.sh`. The rest of the repository does not change, so `make test` is not required; the PR says so.
+- [ ] **Step 2: Open the PR** to `main`. The `gh pr create` itself goes through the hook from Task 2, which is its first real proof. The PR body carries:
+  - what was delivered;
+  - a table linking each item of `## Deliverable of this project` of the spec to the evidence;
+  - a warning that the Action only runs after the merge.
 
-  Passar o link completo do PR ao dono.
-- [ ] **Step 3: Criar a história do CI com a `nova-historia`**, conversando com o dono. Os pontos abertos de `## Primeiras histórias` são decididos aqui, por exemplo: Postman agora ou depois. O dono revisa o rascunho antes de qualquer criação. No fim, a história entra na seção "Histórias" do roadmap e sai de "Próximas, ainda sem issue".
-- [ ] **Step 4: Validar a Action depois do merge.** Quando o dono fizer o merge e adicionar `pronta` à história do CI, conferir na aba Actions e nos comentários que a validação rodou e o resultado. Se não houver merge ainda, deixar registrado na resposta ao dono que este passo fica pendente.
+  Give the owner the full PR link.
+- [ ] **Step 3: Create the CI story with `nova-historia`**, talking with the owner. The open points of `## First stories` are decided here, for example: Postman now or later. The owner reviews the draft before anything is created. At the end, the story goes into the "Histórias" section of the roadmap and leaves "Próximas, ainda sem issue".
+- [ ] **Step 4: Validate the Action after the merge.** When the owner merges and adds `pronta` to the CI story, check in the Actions tab and in the comments that the validation ran and its result. If there is no merge yet, record in the answer to the owner that this step is pending.

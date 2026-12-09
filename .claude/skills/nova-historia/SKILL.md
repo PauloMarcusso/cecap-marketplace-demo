@@ -1,151 +1,153 @@
 ---
 name: nova-historia
-description: Cria uma história (issue com subtarefas) no GitHub a partir de uma conversa curta com o dono. Use quando o dono pedir para criar, escrever, detalhar, especificar ou quebrar uma história, uma issue, uma tarefa ou um item do roadmap ("crie a história do CI", "detalhe a próxima do roadmap", "escreva uma issue para editar o bairro", "quebre isso em subtarefas"). Lê o repositório, pergunta uma coisa por vez, mostra o rascunho, e só depois cria a história, as subtarefas como sub-issues, as dependências e a entrada no roadmap.
+description: Creates a story (an issue with subtasks) on GitHub from a short conversation with the owner. Use when the owner asks to create, write, detail, specify or break down a story, an issue, a task or a roadmap item ("crie a história do CI", "detalhe a próxima do roadmap", "escreva uma issue para editar o bairro", "quebre isso em subtarefas"). Reads the repository, asks one thing at a time, shows the draft, and only then creates the story, the subtasks as sub-issues, the dependencies and the roadmap entry.
 ---
 
-# Nova história
+# New story
 
-Transforma uma ideia do dono em uma **história** (label `historia`) com **subtarefas** (label `subtarefa`, sub-issues nativas da história) e a coloca no **Roadmap**. Depois dela, outra skill (`implementar-historia`) pode implementar a história sozinha, então o texto tem que bastar para quem não participou da conversa.
+Turns an idea from the owner into a **story** (label `historia`) with **subtasks** (label `subtarefa`, native sub-issues of the story) and puts it on the **Roadmap**. Afterwards, another skill (`implementar-historia`) can implement the story on its own, so the text has to be enough for someone who was not in the conversation.
 
-A conversa precisa ser curta. O dono quer escrever pouco: você lê, propõe e pergunta só o que falta.
+The conversation must be short. The owner wants to write little: you read, propose and ask only what is missing.
 
-## Regras que valem o tempo todo
+The issue templates and the Roadmap issue use Portuguese headings (the validator reads them from the template files). They are quoted below with a translation: Subtarefas = Subtasks, Referências = References, Decisões abertas = Open decisions; on the Roadmap, "Histórias" = Stories, "Próximas, ainda sem issue" = Next, still without an issue, "Fora da sequência" = Outside the sequence.
 
-- **Uma pergunta por vez**, só sobre o que o repositório não responde. Sempre que der, ofereça uma recomendação e deixe o dono confirmar ou trocar.
-- **Nada é criado no GitHub antes do "ok" do dono** sobre o rascunho completo.
-- **A ordem da lista "Histórias" do Roadmap é a ordem de implementação.** Cada história nova revisa a prioridade da lista inteira (passo 6), nunca só entra no fim.
-- **Sem código na issue.** A issue diz o quê e por quê. Como fazer é descoberto por quem implementa, lendo o fluxo atual. Nomes de arquivos, camadas e funções entram só como pontos de partida para ler.
-- **Sem decisão duplicada.** Cada decisão mora em um lugar só (a história ou a spec). Se houver spec, a história aponta para ela e não repete o conteúdo.
-- **Texto em português**, como o resto do produto.
+## Rules that always apply
 
-## 1. Ler antes de perguntar
+- **One question at a time**, only about what the repository does not answer. Whenever possible, offer a recommendation and let the owner confirm or change it.
+- **Nothing is created on GitHub before the owner's "ok"** on the complete draft.
+- **The order of the Roadmap's "Histórias" list is the implementation order.** Every new story revises the priority of the whole list (step 6), it never just goes to the end.
+- **No code in the issue.** The issue says what and why. How to do it is discovered by whoever implements, reading the current flow. File, layer and function names go in only as starting points to read.
+- **No duplicated decision.** Each decision lives in one place only (the story or the spec). If there is a spec, the story points to it and does not repeat its content.
+- **Text in Portuguese**, like the rest of the product.
 
-Antes da primeira pergunta, leia:
+## 1. Read before asking
 
-- `AGENTS.md` (regras de domínio, arquitetura, definição de pronto) e, do tema da história, o arquivo em `docs/regras/`;
-- as specs e os planos relevantes em `docs/superpowers/` (os nomes têm data; confira se não estão obsoletos);
-- o código do fluxo afetado e os testes que o cobrem;
-- o que já existe de relacionado: `gh issue list --state all --label historia --json number,title,state`.
+Before the first question, read:
 
-**Primeiro, ache e valide o Roadmap**, antes de conversar, de rascunhar ou de escrever qualquer coisa no GitHub. Ele é a issue **fixada** de título exato "Roadmap":
+- `AGENTS.md` (domain rules, architecture, definition of done) and, for the story's topic, the file in `docs/regras/`;
+- the relevant specs and plans in `docs/superpowers/` (the names are dated; check they are not obsolete);
+- the code of the affected flow and the tests that cover it;
+- what already exists that is related: `gh issue list --state all --label historia --json number,title,state`.
+
+**First, find and validate the Roadmap**, before talking, drafting or writing anything on GitHub. It is the **pinned** issue titled exactly "Roadmap":
 
 ```bash
 gh issue list --state open --search "Roadmap in:title" --json number,title,isPinned
 ```
 
-Fique com a que tem `title` exatamente igual a `Roadmap` e `isPinned` verdadeiro. Precisa haver **exatamente uma**. Se não houver nenhuma, ou houver mais de uma, avise o dono e **pare**: não crie a issue, não escolha por semelhança e não crie nada no GitHub. Com uma só, guarde o número e leia o corpo (`gh issue view <n-do-roadmap> --json body --jq .body`) para conhecer as seções e a ordem atual.
+Keep the one whose `title` is exactly `Roadmap` and `isPinned` is true. There must be **exactly one**. If there is none, or more than one, warn the owner and **stop**: do not create the issue, do not pick by similarity and do not create anything on GitHub. With just one, keep the number and read the body (`gh issue view <roadmap-number> --json body --jq .body`) to learn the sections and the current order.
 
-Se o dono apontou um item de "Próximas, ainda sem issue" no Roadmap, as decisões já tomadas e as abertas daquele item são o ponto de partida.
+If the owner pointed at an item under "Próximas, ainda sem issue" on the Roadmap, the decisions already made and the open ones of that item are the starting point.
 
-## 2. Conversar
+## 2. Converse
 
-Pergunte, uma por vez, até a história ter **problema, objetivo, decisões tomadas, decisões abertas resolvidas, fora do escopo e critérios de aceite**. Não pergunte o que o código ou a spec já respondem; cite o que você encontrou e peça só a confirmação.
+Ask, one at a time, until the story has **problem, goal, decisions made, open decisions resolved, out of scope and acceptance criteria**. Do not ask what the code or the spec already answers; cite what you found and ask only for confirmation.
 
-Toda decisão aberta precisa ser resolvida na conversa, ou ficar registrada como aberta (a história então não poderá ser implementada até ser resolvida). Não decida sozinho o que muda o que será construído.
+Every open decision must be resolved in the conversation, or recorded as open (the story then cannot be implemented until it is resolved). Do not decide alone what changes what will be built.
 
-## 3. A história é a spec (ou aponta para uma)
+## 3. The story is the spec (or points to one)
 
-- Se o assunto cabe na história (CI, rate limit, a maioria dos casos), **a história é a spec**: ponha as decisões nela e não crie arquivo em `docs/superpowers/specs/`.
-- Só crie uma spec nesse diretório para um tema grande ou com muito raciocínio a guardar. Nesse caso, a spec guarda as decisões, a história aponta para ela em "Referências" e não as repete. Combine isso com o dono antes de escrever a spec.
+- If the subject fits in the story (CI, rate limit, most cases), **the story is the spec**: put the decisions in it and do not create a file in `docs/superpowers/specs/`.
+- Only create a spec in that directory for a large topic or one with a lot of reasoning to keep. In that case, the spec holds the decisions, the story points to it under "Referências" and does not repeat them. Agree on this with the owner before writing the spec.
 
-## 4. Dividir em duas histórias, se preciso
+## 4. Split into two stories, if needed
 
-Se o PR ficaria **grande demais para o dono revisar de uma vez**, proponha duas (ou mais) histórias, cada uma entregando valor sozinha e com a ordem e a dependência entre elas (`--blocked-by`). Nunca resolva isso com um PR por subtarefa: uma história gera um branch e um PR.
+If the PR would be **too big for the owner to review at once**, propose two (or more) stories, each delivering value on its own, with the order and the dependency between them (`--blocked-by`). Never solve this with one PR per subtask: one story produces one branch and one PR.
 
-## 5. Escrever o rascunho
+## 5. Write the draft
 
-**Seções: leia os modelos, não copie a lista daqui.** A fonte única são `.github/ISSUE_TEMPLATE/historia.md` e `.github/ISSUE_TEMPLATE/subtarefa.md`. Leia os dois arquivos, use exatamente os cabeçalhos `##` deles e siga o comentário de orientação de cada seção (remova os comentários `<!-- -->` no texto final). O validador confere esses cabeçalhos, então não os renomeie nem omita. **Toda seção recebe conteúdo**: o validador rejeita seção vazia, então quando não houver o que dizer escreva "Nenhum" ou "Nenhuma".
+**Sections: read the templates, do not copy the list from here.** The single source is `.github/ISSUE_TEMPLATE/historia.md` and `.github/ISSUE_TEMPLATE/subtarefa.md`. Read both files, use exactly their `##` headings and follow the guidance comment of each section (remove the `<!-- -->` comments in the final text). The validator checks those headings, so do not rename or omit them. **Every section gets content**: the validator rejects an empty section, so when there is nothing to say write "Nenhum" or "Nenhuma" (None).
 
-**Subtarefas:**
+**Subtasks:**
 
-- pequenas o bastante para um subagente implementar numa sessão;
-- na **ordem de execução**, cada uma entregando algo que se possa testar;
-- com os critérios de aceite e os casos de erro dentro dela;
-- sem código pronto: "Onde o fluxo passa" aponta onde ler, não o que escrever;
-- toda a história precisa de ao menos uma.
+- small enough for a subagent to implement in one session;
+- in **execution order**, each delivering something that can be tested;
+- with the acceptance criteria and the error cases inside it;
+- no ready-made code: "Where the flow passes" points to where to read, not what to write;
+- every story needs at least one.
 
-**Critérios de aceite da história:** comportamentos verificáveis, cada um viável como teste ou verificação, porque o PR vai mostrar a prova de cada um. Evite critério vago ("funciona bem").
+**The story's acceptance criteria:** verifiable behaviors, each feasible as a test or a check, because the PR will show the proof of each. Avoid a vague criterion ("works well").
 
-**Título:** curto, em português, descrevendo o resultado (a história) ou o pedaço entregue (a subtarefa).
+**Title:** short, in Portuguese, describing the result (the story) or the delivered piece (the subtask).
 
-## 6. Revisar a prioridade do Roadmap
+## 6. Revise the Roadmap's priority
 
-A lista "Histórias" é o que o dono lê para saber o que vem a seguir. Toda história nova passa por esta revisão.
+The "Histórias" list is what the owner reads to know what comes next. Every new story goes through this revision.
 
-1. Parta da lista atual do Roadmap (passo 1), sem as histórias fechadas, e inclua a nova.
-2. Ordene assim:
-   - **Dependência primeiro:** nenhuma história fica antes da que a bloqueia.
-   - **Prioridade do dono:** entre as que podem andar, a ordem que ele indicar. Sem indicação, proponha uma e diga o motivo em uma frase, por exemplo "destrava outras histórias" ou "é menor e dá para começar já".
-3. Leve a ordem proposta ao rascunho (passo 7). A ordem também depende do "ok" do dono.
+1. Start from the Roadmap's current list (step 1), without the closed stories, and include the new one.
+2. Order it like this:
+   - **Dependency first:** no story comes before the one that blocks it.
+   - **The owner's priority:** among those that can move, the order they indicate. With no indication, propose one and give the reason in one sentence, for example "unlocks other stories" or "it is smaller and can start now".
+3. Take the proposed order to the draft (step 7). The order also depends on the owner's "ok".
 
-## 7. Mostrar o rascunho e esperar o "ok"
+## 7. Show the draft and wait for the "ok"
 
-Mostre ao dono, no chat:
+Show the owner, in the chat:
 
-- o título e o corpo completos da história;
-- o título e o corpo completos de cada subtarefa, na ordem;
-- as dependências (`bloqueada por`) entre histórias e entre subtarefas;
-- a lista "Histórias" do Roadmap completa, na ordem proposta pelo passo 6, com a nova marcada e as histórias que mudaram de posição;
+- the complete title and body of the story;
+- the complete title and body of each subtask, in order;
+- the dependencies (`blocked by`) between stories and between subtasks;
+- the Roadmap's complete "Histórias" list, in the order proposed by step 6, with the new one marked and the stories that changed position;
 
-Pergunte se aprova ou o que mudar. Ajuste e mostre de novo se mudar algo relevante. **Só continue com um "ok" claro.**
+Ask whether they approve or what to change. Adjust and show again if something relevant changes. **Only continue with a clear "ok".**
 
-## 8. Criar no GitHub
+## 8. Create on GitHub
 
-Grave os corpos em arquivos temporários (use o diretório temporário da sessão, não o repositório) e crie nesta ordem. Anote cada número retornado.
+Write the bodies to temporary files (use the session's temporary directory, not the repository) and create in this order. Note each number returned.
 
-**a) A história.** Na seção "Subtarefas" ponha provisoriamente o texto `A preencher após criar as subtarefas.`; ela é preenchida no passo (d).
-
-```bash
-gh issue create --label historia --title "<título>" --body-file <corpo-da-historia.md>
-# se outra história a bloqueia, acrescente: --blocked-by <n-da-bloqueadora>
-```
-
-**b) As subtarefas, na ordem de execução**, como sub-issues da história:
+**a) The story.** In the "Subtarefas" section put provisionally the text `A preencher após criar as subtarefas.` (to be filled in after the subtasks are created); it is filled in at step (d).
 
 ```bash
-gh issue create --label subtarefa --parent <n-da-historia> --title "<título>" --body-file <corpo-da-subtarefa.md>
+gh issue create --label historia --title "<title>" --body-file <story-body.md>
+# if another story blocks it, add: --blocked-by <blocking-story-number>
 ```
 
-**c) As dependências** que a ordem sozinha não expressa, por exemplo uma subtarefa que só pode começar depois de outra, ou uma história que depende de outra história:
+**b) The subtasks, in execution order**, as sub-issues of the story:
 
 ```bash
-gh issue edit <n> --add-blocked-by <n-da-bloqueadora>
+gh issue create --label subtarefa --parent <story-number> --title "<title>" --body-file <subtask-body.md>
 ```
 
-**d) A lista "Subtarefas" no corpo da história.** O validador exige essa seção não vazia, então troque o texto provisório pela lista das sub-issues, na ordem de execução, e atualize o corpo:
+**c) The dependencies** that the order alone does not express, for example a subtask that can only start after another, or a story that depends on another story:
+
+```bash
+gh issue edit <n> --add-blocked-by <blocking-number>
+```
+
+**d) The "Subtarefas" list in the story body.** The validator requires that section to be non-empty, so replace the provisional text with the list of the sub-issues, in execution order, and update the body:
 
 ```markdown
-- #<n1> <título 1>
-- #<n2> <título 2>
+- #<n1> <title 1>
+- #<n2> <title 2>
 ```
 
 ```bash
-gh issue edit <n-da-historia> --body-file <corpo-da-historia-atualizado.md>
+gh issue edit <story-number> --body-file <updated-story-body.md>
 ```
 
-**e) O Roadmap** validado no passo 1. Leia o corpo de novo (outra história pode ter sido criada desde então) com `gh issue view <n-do-roadmap> --json body --jq .body` e edite uma cópia:
+**e) The Roadmap** validated in step 1. Read the body again (another story may have been created since) with `gh issue view <roadmap-number> --json body --jq .body` and edit a copy:
 
-- a seção **"Histórias"** é uma lista ordenada `- [ ] #N título`; a **ordem é a ordem de implementação**. Reescreva a lista na **ordem aprovada no passo 6**, com a nova história incluída, e as histórias fechadas fora dela; se a seção tiver uma linha provisória (como "Nenhuma história criada ainda."), **remova-a**;
-- se a história estava na seção **"Próximas, ainda sem issue"** (lista em texto), **remova essa linha**;
-- não altere "Fora da sequência" nem o resto do texto.
+- the **"Histórias"** section is an ordered list `- [ ] #N title`; the **order is the implementation order**. Rewrite the list in the **order approved in step 6**, with the new story included, and closed stories left out; if the section has a placeholder line (such as "Nenhuma história criada ainda."), **remove it**;
+- if the story was in the **"Próximas, ainda sem issue"** section (a text list), **remove that line**;
+- do not change "Fora da sequência" nor the rest of the text.
 
 ```bash
-gh issue edit <n-do-roadmap> --body-file <corpo-do-roadmap-atualizado.md>
+gh issue edit <roadmap-number> --body-file <updated-roadmap-body.md>
 ```
 
-## 9. Conferir e fechar
+## 9. Check and close
 
-Confira o resultado sem alterar nada:
+Check the result without changing anything:
 
 ```bash
-gh issue view <n-da-historia> --json number,title,labels,subIssues,blockedBy
-python3 .github/scripts/validar_issue.py <n-da-historia> --somente-verificar
+gh issue view <story-number> --json number,title,labels,subIssues,blockedBy
+python3 .github/scripts/validar_issue.py <story-number> --somente-verificar
 ```
 
-O resultado esperado é `Validação ok`. Qualquer queixa (seção ausente ou vazia, sem subtarefa, subtarefa incompleta) significa que o rascunho está incompleto: corrija o corpo com `gh issue edit` e confira de novo. A única queixa aceitável é "Decisões abertas" diferente de "Nenhuma", e só se o dono sabe que a história ainda não poderá ser implementada; diga isso a ele.
+The expected result is `Validação ok`. Any complaint (a missing or empty section, no subtask, an incomplete subtask) means the draft is incomplete: fix the body with `gh issue edit` and check again. The only acceptable complaint is "Decisões abertas" other than "Nenhuma", and only if the owner knows the story cannot be implemented yet; tell them so.
 
-Responda ao dono com:
+Answer the owner with:
 
-- o link completo da história e de cada subtarefa;
-- a lista "Histórias" do Roadmap, na ordem atual, para o dono ver o que vem a seguir;
-- o lembrete: **a aprovação é dele**. Quando estiver satisfeito com o texto, é só pedir para implementar a história (`implementar-historia`).
+- the full link of the story and of each subtask;
+- the Roadmap's "Histórias" list, in the current order, so the owner sees what comes next;
+- the reminder: **approval is theirs**. When they are happy with the text, they only need to ask to implement the story (`implementar-historia`).
