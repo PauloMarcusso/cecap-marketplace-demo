@@ -12,6 +12,14 @@ O projeto vai além de um CRUD: o bairro vem do CEP, o contato só aparece para 
 
 > Esta é uma cópia pública do projeto, sem histórico e sem dados pessoais. Contas, telefones e fotos são fictícios. Não há instância no ar: rode localmente em um comando (abaixo).
 
+![Home com busca, carrossel de destaques patrocinados e filtros por categoria](docs/img/home.png)
+
+| Anúncio visto por quem tem conta e e-mail confirmado | Painel admin |
+|---|---|
+| ![Detalhe do anúncio com o contato liberado e o resumo de quem anuncia](docs/img/detalhe-contato.png) | ![Visão geral do painel admin com pendências e números](docs/img/admin.png) |
+
+Sem conta, o mesmo anúncio não mostra o contato: a regra roda no backend.
+
 ## Em 2 minutos
 
 Pré-requisito: Docker.
