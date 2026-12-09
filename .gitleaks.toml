@@ -1,0 +1,19 @@
+# Configuração do gitleaks (varredura de segredos no CI, sobre o histórico inteiro).
+title = "Cecap Marketplace"
+
+[extend]
+useDefault = true
+
+# O JWT_SECRET de exemplo é um valor público e conhecido de desenvolvimento
+# (.env.example, docker-compose.yml, Makefile, config.go). Com APP_ENV=production a
+# API recusa esse valor (ver config.go), então não protege nada real.
+# Permitimos só o valor exato, nunca um formato: qualquer outro segredo continua falhando.
+[allowlist]
+description = "Segredos de exemplo públicos (JWT_SECRET de dev e segredo fictício dos testes do config)"
+regexTarget = "match"
+regexes = [
+  '''segredo-local-de-desenvolvimento-com-32-caracteres''',
+  # Valor fictício de teste ("0123456789abcdef" repetido), achado no histórico em
+  # config_test.go e no plano do MVP; nunca foi um segredo de verdade.
+  '''0123456789abcdef0123456789abcdef''',
+]

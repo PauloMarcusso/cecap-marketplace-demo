@@ -1,0 +1,1 @@
+DROP INDEX uniq_verification_pending_per_user;

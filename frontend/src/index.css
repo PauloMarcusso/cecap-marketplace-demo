@@ -1,0 +1,137 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Inter variável (pesos 100 a 900), só o recorte latino: cobre o português inteiro. O arquivo é
+   servido pelo próprio site (public/fonts, licença OFL ao lado), sem pedido a terceiros.
+   swap: o texto aparece na hora com a fonte do sistema e troca quando a Inter chega. */
+@font-face {
+  font-family: 'Inter Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('/fonts/inter-latin-wght.woff2') format('woff2-variations'), url('/fonts/inter-latin-wght.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Medidas da Inter aplicadas à Arial local (valores do projeto Fontaine/Next.js para a Inter):
+   a troca pela Inter, com font-display: swap, não muda a altura das linhas nem a largura do texto. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial'), local('ArialMT'), local('Helvetica'), local('Roboto');
+  ascent-override: 90.44%;
+  descent-override: 22.52%;
+  line-gap-override: 0%;
+  size-adjust: 107.12%;
+}
+
+/* Tokens do design system (docs/design-system.md). Cores em canais RGB para o Tailwind aplicar
+   opacidade. Um tema escuro, se vier, redefine só este bloco em outro seletor. */
+@layer base {
+  :root {
+    /* Neutros quentes: 50 é o fundo da página, 900 é o texto principal. */
+    --color-neutral-50: 247 246 242;
+    --color-neutral-100: 239 237 231;
+    --color-neutral-200: 227 224 215;
+    --color-neutral-300: 216 213 203;
+    --color-neutral-400: 180 181 172;
+    --color-neutral-500: 138 144 136;
+    --color-neutral-600: 94 101 94;
+    --color-neutral-700: 69 75 69;
+    --color-neutral-800: 51 56 51;
+    --color-neutral-900: 37 41 37;
+
+    /* Papéis (o código usa estes, não os números acima). */
+    --color-canvas: var(--color-neutral-50);
+    --color-surface: 255 255 255;
+    --color-ink: var(--color-neutral-900);
+    --color-ink-muted: var(--color-neutral-600);
+    --color-line: var(--color-neutral-300);
+    --color-line-strong: var(--color-neutral-500);
+
+    --color-primary: 36 91 70;
+    --color-primary-hover: 27 70 54;
+    --color-primary-light: 230 240 235;
+    --color-primary-soft: 183 210 197;
+
+    --color-success: 31 107 58;
+    --color-success-light: 231 243 234;
+    --color-danger: 179 38 30;
+    --color-danger-hover: 143 29 23;
+    --color-danger-light: 252 235 234;
+    --color-warning: 107 66 0;
+    --color-warning-light: 255 244 219;
+    --color-warning-line: 232 198 106;
+
+    --color-whatsapp: 21 122 59;
+    --color-whatsapp-hover: 15 98 48;
+
+    --color-chart-listings: 36 91 70;
+    --color-chart-users: 154 74 46;
+    --color-chart-active: 36 91 70;
+    --color-chart-paused: 138 106 31;
+    --color-chart-expired: 94 101 94;
+    --color-chart-sold: 63 110 154;
+
+    /* Raios */
+    --radius-control: 0.625rem; /* 10 px: campos, botões, chips quadrados */
+    --radius-card: 0.875rem; /* 14 px: cartões, painéis */
+    --radius-sheet: 1.25rem; /* 20 px: diálogos, folhas */
+
+    /* Elevação: sombras em camadas, tingidas do texto (não preto puro), para não ficarem sujas
+       sobre o fundo bege. */
+    --shadow-1: 0 1px 2px rgb(37 41 37 / 0.06), 0 1px 3px rgb(37 41 37 / 0.04);
+    --shadow-2: 0 2px 4px rgb(37 41 37 / 0.05), 0 8px 16px -4px rgb(37 41 37 / 0.1);
+    --shadow-3: 0 4px 8px rgb(37 41 37 / 0.06), 0 20px 40px -8px rgb(37 41 37 / 0.18);
+
+    /* Movimento */
+    --duration-fast: 150ms;
+    --duration-base: 200ms;
+    --duration-slow: 250ms;
+    --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ease-emphasized: cubic-bezier(0.3, 0, 0, 1.15);
+  }
+
+  html {
+    /* O cabeçalho do Layout fica fixo no topo: foco por teclado e links com âncora param abaixo dele. */
+    scroll-padding-top: 4.5rem;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    /* cv11: "a" de um andar só, mais legível em tamanhos pequenos. */
+    font-feature-settings: 'cv11';
+  }
+
+  body {
+    @apply bg-canvas text-ink;
+  }
+
+  /* Quem pediu menos movimento não vê transições nem animações. */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  /* Linhas horizontais finas, lembrança das faixas da fachada do Cecap (brief §3). Fundo da área
+     sem foto e de superfícies de destaque; puramente decorativo. */
+  .bg-cecap-lines {
+    background-color: rgb(var(--color-neutral-100));
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 11px,
+      rgb(var(--color-neutral-200)) 11px,
+      rgb(var(--color-neutral-200)) 12px
+    );
+  }
+}
+

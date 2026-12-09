@@ -1,0 +1,135 @@
+# Ambiente local do Cecap Marketplace.
+#
+#   docker compose up -d                  -> só a infra (Postgres, MinIO, Mailpit)
+#   docker compose --profile app up -d    -> infra + API + frontend + seed
+#
+# Portas do host configuráveis pelo arquivo .env na raiz (veja .env.example).
+# O jeito recomendado é usar o Makefile: make up | make dev | make seed | make reset.
+
+x-backend-env: &backend-env
+  # Este compose é só o ambiente local (dev). Sem APP_ENV vale "development"; defini-lo como
+  # "production" no host faz a API e o seed recusarem subir (o seed só aceita "development"),
+  # porque este arquivo usa segredo de exemplo, não configura e-mail real e aponta para o MinIO local.
+  APP_ENV: ${APP_ENV:-development}
+  DATABASE_URL: postgres://cecap:cecap@postgres:5432/cecap?sslmode=disable
+  JWT_SECRET: ${JWT_SECRET:-segredo-local-de-desenvolvimento-com-32-caracteres}
+  GIN_MODE: ${GIN_MODE:-debug}
+  PORT: "8080"
+  APP_URL: http://localhost:${WEB_PORT:-5173}
+  S3_BUCKET: cecap-uploads
+  S3_REGION: us-east-1
+  S3_ENDPOINT: http://minio:9000                                   # rede interna do compose
+  S3_PUBLIC_URL: http://localhost:${MINIO_API_PORT:-9000}/cecap-uploads
+  AWS_ACCESS_KEY_ID: cecap
+  AWS_SECRET_ACCESS_KEY: cecap12345
+  SMTP_HOST: mailpit
+  SMTP_PORT: "1025"
+  FROM_EMAIL: noreply@cecap.example
+  FEED_FILL_MIN: ${FEED_FILL_MIN:-8}                                # mínimo de anúncios em "Meu bairro" antes de completar com vizinhos
+  # Limites de tentativas: no local, os por IP e por usuário sobem para a collection do Postman
+  # rodar várias vezes seguidas (tudo vem do mesmo IP). Os por e-mail ficam nos padrões de
+  # produção (config.go). Sem TRUSTED_PROXIES, o IP é o da conexão.
+  RATE_LOGIN_PER_IP: ${RATE_LOGIN_PER_IP:-1000}
+  RATE_REGISTER_PER_IP: ${RATE_REGISTER_PER_IP:-1000}
+  RATE_EMAIL_LINK_PER_IP: ${RATE_EMAIL_LINK_PER_IP:-1000}
+  RATE_LINK_USE_PER_IP: ${RATE_LINK_USE_PER_IP:-1000}
+  RATE_LISTING_CREATE_PER_USER: ${RATE_LISTING_CREATE_PER_USER:-1000}
+  RATE_HIGHLIGHT_SUBMIT_PER_USER: ${RATE_HIGHLIGHT_SUBMIT_PER_USER:-1000}
+  RATE_CONTACT_VIEWS_PER_USER: ${RATE_CONTACT_VIEWS_PER_USER:-3}
+  RATE_LOGIN_FAILURES_PER_EMAIL: ${RATE_LOGIN_FAILURES_PER_EMAIL:-}   # vazio = padrão do config.go
+  RATE_EMAIL_LINK_PER_EMAIL: ${RATE_EMAIL_LINK_PER_EMAIL:-}
+  TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: cecap
+      POSTGRES_PASSWORD: cecap
+      POSTGRES_DB: cecap
+    ports: ["${POSTGRES_PORT:-5432}:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres-init.sql:/docker-entrypoint-initdb.d/01-test-db.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U cecap -d cecap"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  minio:
+    # minio/minio e minio/mc saíram do Docker Hub; bitnamilegacy/* são builds fixados do mesmo MinIO.
+    image: bitnamilegacy/minio:2025.7.23
+    command: minio server /bitnami/minio/data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: cecap
+      MINIO_ROOT_PASSWORD: cecap12345
+    ports: ["${MINIO_API_PORT:-9000}:9000", "${MINIO_CONSOLE_PORT:-9001}:9001"]
+    volumes: [miniodata:/bitnami/minio/data]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:9000/minio/health/live"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: cria o bucket e deixa só os prefixos listings/ e highlights/ públicos (o resto do bucket fica privado).
+  minio-init:
+    image: bitnamilegacy/minio-client:2025.7.21
+    depends_on:
+      minio: { condition: service_healthy }
+    entrypoint: >
+      /bin/sh -c "
+      mc alias set local http://minio:9000 cecap cecap12345 &&
+      mc mb --ignore-existing local/cecap-uploads &&
+      mc anonymous set download local/cecap-uploads/listings &&
+      mc anonymous set download local/cecap-uploads/highlights
+      "
+    restart: "no"
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["${MAILPIT_SMTP_PORT:-1025}:1025", "${MAILPIT_UI_PORT:-8025}:8025"]
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    profiles: [app]
+    build: ./backend
+    image: cecap-backend:local
+    environment: *backend-env
+    ports: ["${API_PORT:-8080}:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      minio-init: { condition: service_completed_successfully }
+      mailpit: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # One-shot: popula contas e anúncios de exemplo (idempotente). Roda de novo com `make seed`.
+  seed:
+    profiles: [app]
+    build: ./backend
+    image: cecap-backend:local
+    command: ["./seed"]
+    environment: *backend-env
+    depends_on:
+      api: { condition: service_healthy }
+    restart: "no"
+
+  web:
+    profiles: [app]
+    build: ./frontend
+    image: cecap-web:local
+    ports: ["${WEB_PORT:-5173}:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  miniodata:

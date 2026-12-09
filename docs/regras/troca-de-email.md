@@ -1,0 +1,5 @@
+# Troca de e-mail
+
+Regra completa, movida do `AGENTS.md` sem mudar o texto. O resumo e o que não pode ser enfraquecido ficam lá; mude os dois juntos.
+
+Changing email (`POST /me/email` `{new_email, current_password}` → 204): the new email stays pending until its link (`APP_URL/confirm-email-change?token=...`, 24 h, single use, only the hash stored) is opened via `POST /auth/confirm-email-change`; until then login keeps working with the old one. The new address gets the link and the old one gets a notice without a link. Invalid or same-as-current email → 400 `email`; email already used → 409 with `field: "email"` (also at confirmation, if another account took it meanwhile). A new request invalidates the previous one, with 1 minute between links (429). Confirming sets the new email already confirmed and deletes the old email's confirmation and reset links. Changing or resetting the password cancels a pending email change. Migrations `000023_neighborhood_change` and `000024_email_change` hold these columns.

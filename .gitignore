@@ -1,0 +1,11 @@
+.env
+node_modules/
+dist/
+.DS_Store
+.superpowers/
+.remember/
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Logs do Playwright MCP (ferramenta local)
+.playwright-mcp/
