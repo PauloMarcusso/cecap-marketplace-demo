@@ -90,7 +90,7 @@ IMPORTANT: these are the core business rules. Do not weaken them. The short rule
 
 ## Boundaries
 
-- Ask before adding Go or npm dependencies. Dependabot covers gomod, npm, github-actions and docker.
+- Ask before adding Go or npm dependencies. Atualização automática de dependências está desligada nesta cópia.
 - Environments, variables (with which are secrets) and the deploy, rollback and migration policy: `docs/deploy/README.md`.
 - Never expose phone/WhatsApp outside the contact visibility rules.
 - `.remember/` and `.superpowers/` are local tooling state: do not edit or commit them.
