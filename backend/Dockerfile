@@ -12,7 +12,7 @@ RUN --mount=type=cache,target=/go/pkg/mod \
     CGO_ENABLED=0 GOOS=linux go build -o server ./cmd/api \
  && CGO_ENABLED=0 GOOS=linux go build -o seed ./cmd/seed
 
-FROM alpine:3.20
+FROM alpine:3.25
 RUN apk --no-cache add ca-certificates tzdata \
  && addgroup -S app && adduser -S -G app app
 WORKDIR /app
