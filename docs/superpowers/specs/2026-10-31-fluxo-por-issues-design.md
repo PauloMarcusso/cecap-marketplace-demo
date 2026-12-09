@@ -1,241 +1,243 @@
-# Fluxo de trabalho por issues — design
+# Issue-driven workflow — design
 
-31 de outubro de 2026 · estado: rascunho para aprovação
+October 31, 2026 · status: draft for approval
 
-> **Nota (2026-11-12):** a label `pronta` foi aposentada a pedido do dono no chat (história #151). O pedido do dono para implementar já é a aprovação; as menções a ela abaixo são históricas.
+> **Note (2026-11-12):** the `pronta` label (ready) was retired at the owner's request in the chat (story #151). The owner's request to implement is already the approval; the mentions of it below are historical.
+>
+> Issue, story and PR numbers in this dated document refer to the original private repository.
 
-## Intenção
+## Intent
 
-O MVP está na `main`. Daqui até o app ficar "pronto para produção" (ver `## Contexto`), o trabalho será organizado em **issues do GitHub** que o Claude Code consegue pegar e levar sozinho até a abertura do PR, sem se perder e sem inventar.
+The MVP is on `main`. From here until the app is "production-ready" (see `## Context`), the work will be organized in **GitHub issues** that Claude Code can pick up and carry on its own through to opening the PR, without getting lost and without making things up.
 
-O dono do produto quer:
+The product owner wants:
 
-- **Saber sempre o que vem depois**, num roadmap fácil de alterar.
-- **Escrever pouco por tarefa**, mas com issues claras o bastante para a LLM entender o problema, revisar o fluxo afetado e implementar da melhor forma.
-- **Revisar pouco**: uma vez por entrega, não a cada pedaço.
-- **Confiar na LLM**, disparando o trabalho em linguagem natural ("implemente a próxima história"), mas com **guardrails** que garantam que o trabalho é feito do jeito certo.
+- **To always know what comes next**, in a roadmap that is easy to change.
+- **To write little per task**, but with issues clear enough for the LLM to understand the problem, review the affected flow and implement it in the best way.
+- **To review little**: once per delivery, not at every piece.
+- **To trust the LLM**, triggering the work in natural language ("implement the next story"), but with **guardrails** that ensure the work is done the right way.
 
-O modelo vem do projeto dos bairros (PR #4), que funcionou: tasks pequenas, cada uma revisada por um subagente, vários commits e **um PR só** para o dono revisar. A diferença é que as tasks saem do documento de plano e passam a viver nas issues.
+The model comes from the neighborhoods project (PR #4), which worked: small tasks, each reviewed by a subagent, several commits and **a single PR** for the owner to review. The difference is that the tasks leave the plan document and now live in the issues.
 
-## Contexto
+## Context
 
-- Objetivo do produto: abrir o app para cerca de 10 pessoas (família e amigos do dono), que vão fazer o fluxo completo. Ele precisa estar pronto para produção, não ser um beta com ressalvas.
-- Projetos já combinados, nesta ordem: CI → conta (confirmação de e-mail e redefinição de senha) → OpenTelemetry → rate limit → LGPD. O deploy na AWS foi adiado. Há ainda uma trilha visual paralela, com o brief em `docs/ux-ui/`, e a falta de uma tela para editar o próprio bairro, apontada no review do PR #3. As decisões já tomadas sobre esses projetos estão em `## Primeiras histórias`.
-- Executor: **só o Claude Code**. Não há outros agentes a considerar.
-- Repositório **privado no plano gratuito** do GitHub: proteção de branch e rulesets não estão disponíveis (a API responde 403 pedindo GitHub Pro). As GitHub Actions estão disponíveis, com cota de minutos.
-- `gh` 2.102 instalado, que cria e edita sub-issues (`--parent`, `--add-sub-issue`) e dependências (`--blocked-by`, `--add-blocked-by`) nativamente.
-- Ainda não existe `.claude/` versionado nem `.github/` no repositório. O `.gitignore` já ignora `.claude/settings.local.json`.
+- Product goal: open the app to about 10 people (the owner's family and friends), who will go through the full flow. It needs to be ready for production, not a beta with caveats.
+- Projects already agreed, in this order: CI → account (email confirmation and password reset) → OpenTelemetry → rate limit → LGPD (Brazil's data protection law). The AWS deploy was postponed. There is also a parallel visual track, with the brief in `docs/ux-ui/`, and the lack of a screen to edit one's own neighborhood, pointed out in the review of PR #3. The decisions already made about those projects are in `## First stories`.
+- Executor: **only Claude Code**. There are no other agents to consider.
+- A **private repository on GitHub's free plan**: branch protection and rulesets are not available (the API answers 403 asking for GitHub Pro). GitHub Actions are available, with a minutes quota.
+- `gh` 2.102 installed, which creates and edits sub-issues (`--parent`, `--add-sub-issue`) and dependencies (`--blocked-by`, `--add-blocked-by`) natively.
+- There is no versioned `.claude/` nor `.github/` in the repository yet. The `.gitignore` already ignores `.claude/settings.local.json`.
 
-## Objetivos
+## Goals
 
-1. **Estrutura de issues em dois níveis.** A **história** é uma necessidade de ponta a ponta. A **subtarefa** é uma **sub-issue nativa** da história. Uma história gera um branch e um PR; o PR fecha a história e todas as subtarefas.
-2. **Roadmap numa issue fixada**, com as histórias na ordem de implementação. Mudar a ordem é editar a lista.
-3. **Formato fixo de issue**, com seções que bastem para a LLM implementar sem código pronto no texto (ver `## Formato das issues`).
-4. **Execução disparada em linguagem natural** por uma skill do projeto, carregada automaticamente quando o pedido combina com ela ("implemente a próxima história", "implemente a história #12").
-5. **Criação de histórias por uma segunda skill**, que conversa com o dono sobre o que estiver em aberto e cria a história e as subtarefas no formato combinado.
-6. **Guardrails em camadas**, com prioridade para os mecânicos, que valem mesmo se a LLM se perder (ver `## Guardrails`).
-7. **Retomada sem retrabalho:** se a sessão cair ou o contexto for resumido, outra sessão continua de onde a anterior parou, lendo a própria issue.
+1. **A two-level issue structure.** The **story** is an end-to-end need. The **subtask** is a **native sub-issue** of the story. One story produces one branch and one PR; the PR closes the story and all its subtasks.
+2. **A roadmap in a pinned issue**, with the stories in implementation order. Changing the order is editing the list.
+3. **A fixed issue format**, with sections that are enough for the LLM to implement without ready-made code in the text (see `## Issue format`).
+4. **Execution triggered in natural language** by a project skill, loaded automatically when the request matches it ("implement the next story", "implement story #12").
+5. **Story creation by a second skill**, which converses with the owner about whatever is open and creates the story and the subtasks in the agreed format.
+6. **Layered guardrails**, with priority on the mechanical ones, which hold even if the LLM gets lost (see `## Guardrails`).
+7. **Resuming without rework:** if the session drops or the context is summarized, another session continues from where the previous one stopped, reading the issue itself.
 
-## Não-objetivos (agora)
+## Non-goals (for now)
 
-- `/plan` (plan mode do Claude Code): **deixado de lado por decisão do dono.** O fluxo não depende dele.
-- Quadro do GitHub Projects ou outra ferramenta visual.
-- Um PR por subtarefa.
-- Merge automático ou disparo automático de sessão quando uma issue recebe `pronta`.
-- Suporte a outros agentes além do Claude Code.
-- O CI em si: ele será a primeira história criada pelo fluxo novo (ver `## Primeiras histórias`).
+- `/plan` (Claude Code's plan mode): **set aside by the owner's decision.** The flow does not depend on it.
+- A GitHub Projects board or another visual tool.
+- One PR per subtask.
+- Automatic merge or automatically starting a session when an issue gets `pronta`.
+- Support for agents other than Claude Code.
+- CI itself: it will be the first story created by the new flow (see `## First stories`).
 
-## Anti-objetivos (seria fracasso mesmo funcionando)
+## Anti-goals (it would be a failure even if it worked)
 
-- **Issue com código pronto.** A issue diz o quê e por quê; a LLM descobre o como lendo o fluxo atual.
-- **A LLM inventando escopo**, "aproveitando" para mexer no que a história não pede, ou decidindo sozinha algo que estava marcado como aberto.
-- **"Pronto" sem prova:** PR que afirma cumprir um critério sem um teste ou uma verificação que mostre isso.
-- **A mesma decisão escrita em dois lugares** (issue e spec) e depois divergindo.
-- **Um processo tão pesado que o dono pare de usar.** Criar uma história nova tem que ser uma conversa curta.
-- Guardrails que atrapalhem o dono fora do Claude Code. Os hooks valem só nas sessões do Claude; o dono continua podendo fazer merge pela interface do GitHub.
+- **An issue with ready-made code.** The issue says what and why; the LLM discovers how by reading the current flow.
+- **The LLM inventing scope**, "taking the chance" to touch what the story does not ask for, or deciding alone something that was marked as open.
+- **"Done" without proof:** a PR that claims to meet a criterion without a test or a check that shows it.
+- **The same decision written in two places** (issue and spec) and then diverging.
+- **A process so heavy that the owner stops using it.** Creating a new story has to be a short conversation.
+- Guardrails that get in the owner's way outside Claude Code. The hooks apply only in Claude's sessions; the owner can still merge through the GitHub interface.
 
-## Decisões tomadas (pelo dono)
+## Decisions made (by the owner)
 
-- **Histórias com sub-issues como subtarefas; um PR por história.** Se uma história ficar grande demais para revisar num PR, divide-se em duas histórias, nunca em PRs por subtarefa.
-- **Roadmap numa issue fixada**, por ser o mais barato de manter.
-- **Seções das issues** como em `## Formato das issues`.
-- **Disparo em linguagem natural**, sem comando obrigatório, com guardrails.
-- **Só o Claude Code** como executor.
-- **O merge é sempre do dono.**
+- **Stories with sub-issues as subtasks; one PR per story.** If a story gets too big to review in one PR, it is split into two stories, never into PRs per subtask.
+- **The roadmap in a pinned issue**, as the cheapest to maintain.
+- **The issue sections** as in `## Issue format`.
+- **Natural-language trigger**, with no mandatory command, with guardrails.
+- **Only Claude Code** as executor.
+- **Merging is always the owner's.**
 
-## Formato das issues
+## Issue format
 
-### História
+### Story
 
-| Seção | Conteúdo |
+| Section | Content |
 |---|---|
-| Problema | O que dói hoje e para quem. |
-| Objetivo | Como fica quando estiver pronto, do ponto de vista de quem usa. |
-| Decisões tomadas | Regras já combinadas com o dono. |
-| Decisões abertas | O que ainda falta decidir. **Precisa estar vazia** (texto "Nenhuma") para a história receber `pronta`. |
-| Fora do escopo | O que não fazer. |
-| Critérios de aceite | Comportamentos verificáveis, em lista. Cada um vira teste ou verificação e aparece no PR. |
-| Referências | Spec, seções do `AGENTS.md`, guia de testes e PRs ou issues relacionados. |
-| Subtarefas | As sub-issues, na ordem de execução. |
+| Problema (Problem) | What hurts today and for whom. |
+| Objetivo (Goal) | How it looks when done, from the point of view of whoever uses it. |
+| Decisões tomadas (Decisions made) | Rules already agreed with the owner. |
+| Decisões abertas (Open decisions) | What is still to be decided. **Must be empty** (the text "Nenhuma") for the story to receive `pronta`. |
+| Fora do escopo (Out of scope) | What not to do. |
+| Critérios de aceite (Acceptance criteria) | Verifiable behaviors, in a list. Each becomes a test or a check and appears in the PR. |
+| Referências (References) | Spec, sections of `AGENTS.md`, the test guide and related PRs or issues. |
+| Subtarefas (Subtasks) | The sub-issues, in execution order. |
 
-### Subtarefa
+### Subtask
 
-| Seção | Conteúdo |
+| Section | Content |
 |---|---|
-| O que muda | O pedaço da história que ela entrega. |
-| Onde o fluxo passa | Camadas, arquivos e funções como pontos de partida para ler. Nada de código a escrever. |
-| Critérios de aceite e testes esperados | Inclusive os casos de erro. |
-| Cuidados | Regras de domínio que não podem ser enfraquecidas, dependências e o que outra subtarefa já fez ou fará. |
+| O que muda (What changes) | The piece of the story that it delivers. |
+| Onde o fluxo passa (Where the flow passes) | Layers, files and functions as starting points to read. No code to write. |
+| Critérios de aceite e testes esperados (Acceptance criteria and expected tests) | Including the error cases. |
+| Cuidados (Cautions) | Domain rules that must not be weakened, dependencies and what another subtask has already done or will do. |
 
-### História e spec
+### Story and spec
 
-A história **é a spec** quando o assunto cabe nela (CI, rate limit, a maioria dos casos). Um arquivo em `docs/superpowers/specs/` só se justifica para um tema grande ou com muito raciocínio a guardar, como o dos bairros. Nesse caso, a história aponta para a spec em "Referências" e não repete as decisões.
+The story **is the spec** when the subject fits in it (CI, rate limit, most cases). A file in `docs/superpowers/specs/` is only justified for a large topic or one with a lot of reasoning to keep, like the neighborhoods one. In that case, the story points to the spec under "Referências" and does not repeat the decisions.
 
 ## Labels
 
-- `historia`: a issue é uma história.
-- `subtarefa`: a issue é uma subtarefa (sempre sub-issue de uma história).
-- `pronta`: o dono aprovou a história, e com ela as subtarefas, para implementação. **Desde 2026-11-03 ela é opcional**: o pedido do dono para implementar já é a aprovação, e a `implementar-historia` não a exige. **Vai só na história**: um clique aprova o conjunto. **Só o dono adiciona essa label**; a skill de criação nunca a coloca, e um hook impede o Claude de colocá-la (o `gh` roda com o login do dono, então o GitHub não distingue quem pôs).
+- `historia`: the issue is a story.
+- `subtarefa`: the issue is a subtask (always a sub-issue of a story).
+- `pronta`: the owner approved the story, and with it the subtasks, for implementation. **Since 2026-11-03 it is optional**: the owner's request to implement is already the approval, and `implementar-historia` does not require it. **It goes only on the story**: one click approves the set. **Only the owner adds this label**; the creation skill never puts it, and a hook prevents Claude from putting it (`gh` runs with the owner's login, so GitHub does not tell who put it).
 
-As labels já existentes no repositório (`bug`, `enhancement` etc.) continuam disponíveis e não fazem parte do fluxo.
+The labels that already exist in the repository (`bug`, `enhancement` etc.) remain available and are not part of the flow.
 
 ## Roadmap
 
-- Uma issue chamada "Roadmap", **fixada** no repositório.
-- O corpo é uma lista de tarefas em que cada item referencia uma história (`- [ ] #12`). O GitHub mostra o estado de cada uma ao lado do link.
-- **A ordem da lista é a ordem de implementação.** As dependências ficam nas próprias histórias ("bloqueada por").
-- **A próxima história** é a primeira da lista que estiver aberta e sem nenhuma bloqueadora aberta. (Até 2026-11-03 também exigia `pronta`.)
-- Itens de fora da sequência principal, como a trilha visual, ficam numa seção separada da issue.
+- An issue called "Roadmap", **pinned** in the repository.
+- The body is a task list in which each item references a story (`- [ ] #12`). GitHub shows the state of each one next to the link.
+- **The order of the list is the implementation order.** Dependencies stay in the stories themselves ("blocked by").
+- **The next story** is the first one in the list that is open and has no open blocker. (Until 2026-11-03 it also required `pronta`.)
+- Items outside the main sequence, like the visual track, go in a separate section of the issue.
 
-## Fluxo de execução
+## Execution flow
 
-Uma skill do projeto, `implementar-historia` em `.claude/skills/`, com uma descrição que faça o Claude carregá-la quando o pedido for implementar uma história, uma issue ou o próximo item do roadmap. O fluxo:
+A project skill, `implementar-historia` in `.claude/skills/`, with a description that makes Claude load it when the request is to implement a story, an issue or the next roadmap item. The flow:
 
-1. **Achar a história:** a indicada pelo dono ou a próxima do roadmap.
-2. **Conferir se está completa:** nenhuma bloqueadora aberta, "Decisões abertas" igual a "Nenhuma", ao menos uma subtarefa e todas com as seções obrigatórias. Faltou algo: parar e dizer ao dono o quê.
-3. **Retomar ou começar:** ler os comentários de progresso da história. Se houver trabalho anterior, continuar no branch existente a partir da primeira subtarefa sem registro de conclusão. Senão, criar o branch a partir da `main` atualizada.
-4. **Ler o contexto:** história, subtarefas, referências e o `AGENTS.md`.
-5. **Para cada subtarefa, em ordem:**
-   - um subagente implementa a partir do texto da sub-issue;
-   - outro subagente revisa contra os critérios de aceite, os cuidados e o "fora do escopo" da história;
-   - o que a revisão apontar é corrigido;
-   - o resultado vira um ou mais commits que referenciam a sub-issue;
-   - o branch é enviado ao remoto (nunca a `main`), para que outra sessão ou outro clone consiga retomar;
-   - um **comentário de progresso** na história registra a subtarefa, os commits e a próxima subtarefa.
+1. **Find the story:** the one the owner indicated or the next one on the roadmap.
+2. **Check it is complete:** no open blocker, "Decisões abertas" equal to "Nenhuma", at least one subtask and all with the mandatory sections. Something missing: stop and tell the owner what.
+3. **Resume or start:** read the story's progress comments. If there is earlier work, continue on the existing branch from the first subtask with no completion record. Otherwise, create the branch from the up-to-date `main`.
+4. **Read the context:** story, subtasks, references and `AGENTS.md`.
+5. **For each subtask, in order:**
+   - a subagent implements from the sub-issue text;
+   - another subagent reviews against the acceptance criteria, the cautions and the story's "out of scope";
+   - what the review points out is fixed;
+   - the result becomes one or more commits that reference the sub-issue;
+   - the branch is pushed to the remote (never to `main`), so that another session or clone can resume;
+   - a **progress comment** on the story records the subtask, the commits and the next subtask.
 
-   Uma subtarefa trivial pode ser feita direto, sem subagente, mas continua com revisão e com o comentário.
-6. **Revisão final** do branch inteiro contra a história.
-7. **Definição de pronto** do `AGENTS.md`: testes (com Postgres), lint e build, além do guia de testes e do Postman quando o contrato mudar. Enquanto não houver CI, tudo isso roda localmente.
-8. **Abrir o PR** para a `main` com:
-   - `Closes` da história e de cada subtarefa;
-   - a tabela de evidências, com cada critério de aceite e o teste ou a verificação que o comprova;
-   - o que não foi verificado.
+   A trivial subtask can be done directly, without a subagent, but still goes through review and the comment.
+6. **A final review** of the whole branch against the story.
+7. **Definition of done** from `AGENTS.md`: tests (with Postgres), lint and build, plus the test guide and Postman when the contract changes. While there is no CI, all of this runs locally.
+8. **Open the PR** to `main` with:
+   - `Closes` for the story and each subtask;
+   - the evidence table, with each acceptance criterion and the test or check that proves it;
+   - what was not verified.
 
-   O link completo do PR vai na resposta ao dono (preferência registrada na memória do Claude).
-9. **Não fazer merge.**
+   The full PR link goes in the answer to the owner (a preference recorded in Claude's memory).
+9. **Do not merge.**
 
-### Quando parar e perguntar, por regra
+### When to stop and ask, by rule
 
-- Uma decisão que a história não resolve e que muda o que será construído.
-- Conflito entre a issue e o código, o `AGENTS.md` ou uma spec.
-- Necessidade de uma dependência Go ou npm nova (o `AGENTS.md` já exige perguntar).
-- Migration que apaga ou reescreve dados.
-- A história parece grande demais para um PR.
+- A decision the story does not settle and that changes what will be built.
+- A conflict between the issue and the code, `AGENTS.md` or a spec.
+- The need for a new Go or npm dependency (`AGENTS.md` already requires asking).
+- A migration that deletes or rewrites data.
+- The story looks too big for one PR.
 
-Fora desses casos, a skill decide, registra a decisão no comentário de progresso e segue. Uma decisão errada custa um retrabalho visível no PR; uma sessão parada esperando resposta custa o dia.
+Outside these cases, the skill decides, records the decision in the progress comment and moves on. A wrong decision costs a visible rework in the PR; a session stopped waiting for an answer costs the day.
 
-## Criação de histórias
+## Story creation
 
-Uma segunda skill do projeto, `nova-historia`, carregada quando o dono pede para criar, escrever ou detalhar uma história ou uma issue. Ela:
+A second project skill, `nova-historia`, loaded when the owner asks to create, write or detail a story or an issue. It:
 
-1. **Conversa com o dono**, uma pergunta por vez, até a história ter problema, objetivo, decisões e critérios de aceite. Ela lê o código e as specs antes de perguntar, para não perguntar o que o repositório já responde.
-2. **Quebra a história em subtarefas** que caibam numa sessão de subagente, na ordem de execução.
-3. **Mostra o rascunho ao dono antes de criar qualquer coisa** no GitHub.
-4. **Cria no GitHub**, com as labels `historia` e `subtarefa`:
-   - a história;
-   - as subtarefas como sub-issues;
-   - as dependências.
+1. **Converses with the owner**, one question at a time, until the story has problem, goal, decisions and acceptance criteria. It reads the code and the specs before asking, so as not to ask what the repository already answers.
+2. **Breaks the story into subtasks** that fit in a subagent session, in execution order.
+3. **Shows the draft to the owner before creating anything** on GitHub.
+4. **Creates on GitHub**, with the labels `historia` and `subtarefa`:
+   - the story;
+   - the subtasks as sub-issues;
+   - the dependencies.
 
-   Depois, coloca a história no roadmap na posição que o dono indicar. **Não adiciona `pronta`.**
+   Then it puts the story on the roadmap at the position the owner indicates. **It does not add `pronta`.**
 
-Os modelos de issue em `.github/ISSUE_TEMPLATE/` são a fonte única das seções. A skill lê esses arquivos para montar os corpos, e o dono também pode usá-los pela interface do GitHub.
+The issue templates in `.github/ISSUE_TEMPLATE/` are the single source of the sections. The skill reads those files to build the bodies, and the owner can also use them through the GitHub interface.
 
 ## Guardrails
 
-### Mecânicos (funcionam mesmo se a LLM se perder)
+### Mechanical (they work even if the LLM gets lost)
 
-| Guardrail | Onde |
+| Guardrail | Where |
 |---|---|
-| Bloquear `git push` para a `main` | hook `PreToolUse` do Claude Code |
-| Bloquear `gh pr merge` | hook `PreToolUse` |
-| Bloquear edição de migration que já existe na `origin/main` | hook `PreToolUse` em Edit e Write |
-| Antes de `gh pr create`, rodar as checagens rápidas (`gofmt -l`, `go vet`, `npm run lint`) e bloquear se falharem | hook `PreToolUse` |
-| Impedir o Claude de adicionar `pronta` (por `gh issue create`, `gh issue edit` ou `gh api`) | hook `PreToolUse` |
-| Validar a história ao receber `pronta`: seções obrigatórias dela e de todas as sub-issues, "Decisões abertas" igual a "Nenhuma" e ao menos uma subtarefa. Se falhar, remover a label e comentar o que falta | GitHub Action em `issues: labeled` |
-| Testes, lint e build em todo PR | GitHub Action de CI (primeira história) |
+| Block `git push` to `main` | Claude Code `PreToolUse` hook |
+| Block `gh pr merge` | `PreToolUse` hook |
+| Block editing a migration that already exists on `origin/main` | `PreToolUse` hook on Edit and Write |
+| Before `gh pr create`, run the quick checks (`gofmt -l`, `go vet`, `npm run lint`) and block if they fail | `PreToolUse` hook |
+| Prevent Claude from adding `pronta` (through `gh issue create`, `gh issue edit` or `gh api`) | `PreToolUse` hook |
+| Validate the story on receiving `pronta`: its mandatory sections and those of all sub-issues, "Decisões abertas" equal to "Nenhuma" and at least one subtask. If it fails, remove the label and comment what is missing | GitHub Action on `issues: labeled` |
+| Tests, lint and build on every PR | CI GitHub Action (first story) |
 
-Os hooks ficam em `.claude/settings.json`, versionado, com os scripts em `.claude/hooks/`. Valem só nas sessões do Claude Code. Como não há proteção de branch, a trava contra merge depende desses hooks e da regra; o dono continua podendo fazer merge pela interface do GitHub.
+The hooks live in `.claude/settings.json`, versioned, with the scripts in `.claude/hooks/`. They apply only in Claude Code sessions. As there is no branch protection, the lock against merging depends on these hooks and the rule; the owner can still merge through the GitHub interface.
 
-### Por regra (instruções da skill)
+### By rule (skill instructions)
 
-- Conferir se a história está pronta antes de começar, e parar se não estiver.
-- Revisar cada subtarefa por um subagente diferente do que implementou.
-- Comentar o progresso na história depois de cada subtarefa.
-- Montar a tabela de evidências no PR.
-- Seguir a lista de quando parar e perguntar.
+- Check that the story is ready before starting, and stop if it is not.
+- Review each subtask by a different subagent from the one that implemented.
+- Comment the progress on the story after each subtask.
+- Build the evidence table in the PR.
+- Follow the list of when to stop and ask.
 
-## Restrições
+## Constraints
 
-- Texto voltado ao usuário, comentários, issues e skills em português. O `AGENTS.md` continua em inglês, como o dono o deixou.
-- Nenhuma dependência Go ou npm nova.
-- Não mexer em `.remember/` nem em `.superpowers/`.
-- O `AGENTS.md` recebe só um apontamento curto para o fluxo; o detalhe fica nas skills.
-- As skills são autossuficientes: não dependem de plugins instalados só na máquina do dono, para funcionar em qualquer clone.
+- User-facing text, comments, issues and skills in Portuguese (at the time of this design; the documentation has since been translated to English, while the product text stays in Portuguese). `AGENTS.md` stays in English, as the owner left it.
+- No new Go or npm dependency.
+- Do not touch `.remember/` nor `.superpowers/`.
+- `AGENTS.md` receives only a short pointer to the flow; the detail stays in the skills.
+- The skills are self-sufficient: they do not depend on plugins installed only on the owner's machine, so they work in any clone.
 
-## Entregável deste projeto
+## Deliverable of this project
 
-Feito do jeito tradicional (plano em `docs/superpowers/plans/` e um PR), porque a infraestrutura de issues ainda não existe:
+Done the traditional way (a plan in `docs/superpowers/plans/` and a PR), because the issue infrastructure does not exist yet:
 
-1. As labels `historia`, `subtarefa` e `pronta`.
-2. Os modelos `.github/ISSUE_TEMPLATE/historia.md` e `subtarefa.md`.
-3. A Action que valida `pronta`.
-4. Os hooks em `.claude/settings.json` e `.claude/hooks/`.
-5. As skills `implementar-historia` e `nova-historia`.
-6. O apontamento no `AGENTS.md`, dizendo também que trabalho guiado por uma história não precisa de um plano em `docs/superpowers/plans/`: a história e as subtarefas cumprem esse papel.
-7. A issue "Roadmap", criada e fixada. Ela começa com a história do CI e com uma seção "Próximas, ainda sem issue" que lista em texto os outros projetos de `## Primeiras histórias`, na ordem. Cada um vira link quando sua história for criada.
+1. The labels `historia`, `subtarefa` and `pronta`.
+2. The templates `.github/ISSUE_TEMPLATE/historia.md` and `subtarefa.md`.
+3. The Action that validates `pronta`.
+4. The hooks in `.claude/settings.json` and `.claude/hooks/`.
+5. The skills `implementar-historia` and `nova-historia`.
+6. The pointer in `AGENTS.md`, also saying that work guided by a story does not need a plan in `docs/superpowers/plans/`: the story and the subtasks fill that role.
+7. The "Roadmap" issue, created and pinned. It starts with the CI story and with a "Próximas, ainda sem issue" (next, still without an issue) section that lists in text the other projects from `## First stories`, in order. Each becomes a link when its story is created.
 
-O projeto fecha com a **primeira história criada pela skill `nova-historia`: o CI**, numa conversa ao vivo com o dono, para validar o formato de ponta a ponta. Os pontos abertos do CI são decididos nessa conversa. A implementação do CI já é a primeira execução do fluxo novo.
+The project closes with the **first story created by the `nova-historia` skill: CI**, in a live conversation with the owner, to validate the format end to end. The open points of CI are decided in that conversation. Implementing CI is already the first run of the new flow.
 
-## Primeiras histórias (depois do entregável)
+## First stories (after the deliverable)
 
-Criadas com o dono pela `nova-historia`, a partir das decisões já tomadas:
+Created with the owner by `nova-historia`, from the decisions already made:
 
-| Ordem | História | Decisões já tomadas | Ainda abertas |
+| Order | Story | Decisions already made | Still open |
 |---|---|---|---|
-| 1 | CI | GitHub Actions; backend com Postgres de serviço e `TEST_DATABASE_URL`; frontend com testes, lint e build; em todo PR para a `main` | rodar o Postman contra o `make up` agora ou depois |
-| 2 | Conta: confirmação de e-mail e redefinição de senha | quem não confirmou é tratado como visitante (vê o anúncio, não vê contato que exige conta, não publica); e-mails pelo SMTP existente | validade dos links, reenvio, contas do seed |
-| 3 | Editar perfil e corrigir o bairro | mudar o CEP passa pela mesma consulta ao ViaCEP do cadastro | quais campos são editáveis |
-| 4 | Observabilidade com OpenTelemetry | OpenTelemetry; Grafana `otel-lgtm` num profile `obs` do compose | o que instrumentar primeiro; dependências novas precisam de aprovação |
-| 5 | Rate limit | cadastro, login, refresh e envio de e-mails; em memória por IP (uma instância só) | valores; resposta `429` com `Retry-After` |
-| 6 | LGPD | por último; termos e política com aceite no cadastro | exclusão e exportação da conta |
+| 1 | CI | GitHub Actions; backend with a service Postgres and `TEST_DATABASE_URL`; frontend with tests, lint and build; on every PR to `main` | whether to run Postman against `make up` now or later |
+| 2 | Account: email confirmation and password reset | someone who has not confirmed is treated as a visitor (sees the listing, does not see contact that requires an account, does not publish); emails through the existing SMTP | validity of the links, resending, seed accounts |
+| 3 | Edit profile and correct the neighborhood | changing the CEP goes through the same ViaCEP lookup as sign-up | which fields are editable |
+| 4 | Observability with OpenTelemetry | OpenTelemetry; Grafana `otel-lgtm` in an `obs` profile of the compose file | what to instrument first; new dependencies need approval |
+| 5 | Rate limit | sign-up, login, refresh and email sending; in memory per IP (a single instance) | values; a `429` response with `Retry-After` |
+| 6 | LGPD | last; terms and policy with acceptance at sign-up | account deletion and export |
 
-O deploy na AWS continua adiado. A trilha visual entra na seção separada do roadmap.
+The AWS deploy stays postponed. The visual track goes in the separate roadmap section.
 
-## Decisões tomadas por mim (não pelo dono)
+## Decisions made by me (not by the owner)
 
-- **Nomes:** skills `implementar-historia` e `nova-historia`; labels `historia`, `subtarefa` e `pronta`; branch `historia/<número>-<slug>`.
-- **Modelos de issue em Markdown, não formulários YAML**, porque a skill cria as issues pelo `gh` com o corpo pronto. Os formulários só ajudariam na interface web e gerariam cabeçalhos diferentes.
-- **As checagens antes do PR são as rápidas.** O `make test` completo precisa do Docker e é lento; ele roda na definição de pronto da skill e depois no CI.
-- **A retomada usa os comentários de progresso na história**, no lugar do ledger em arquivo que o projeto dos bairros usava, para valer em qualquer clone e ficar visível ao dono.
-- **O entregável termina com a história do CI criada**, ao vivo com o dono, não com o CI implementado.
-- **`pronta` só na história**, validando as subtarefas junto, e um hook que impede o Claude de colocá-la. Assim a aprovação custa um clique e continua sendo do dono.
-- **O branch da história é enviado ao remoto depois de cada subtarefa**, para a retomada funcionar a partir dos comentários.
-- **Com uma história, não há documento de plano**; o `AGENTS.md` passa a dizer isso.
+- **Names:** skills `implementar-historia` and `nova-historia`; labels `historia`, `subtarefa` and `pronta`; branch `historia/<number>-<slug>`.
+- **Issue templates in Markdown, not YAML forms**, because the skill creates the issues through `gh` with the body ready. Forms would only help in the web interface and would generate different headings.
+- **The checks before the PR are the quick ones.** The complete `make test` needs Docker and is slow; it runs in the skill's definition of done and later in CI.
+- **Resuming uses the progress comments on the story**, instead of the file ledger the neighborhoods project used, so it holds in any clone and is visible to the owner.
+- **The deliverable ends with the CI story created**, live with the owner, not with CI implemented.
+- **`pronta` only on the story**, validating the subtasks together, and a hook that prevents Claude from putting it. That way approval costs one click and remains the owner's.
+- **The story's branch is pushed to the remote after each subtask**, so resuming works from the comments.
+- **With a story, there is no plan document**; `AGENTS.md` now says so.
 
-## Deixado para quem construir
+## Left to whoever builds it
 
-- O texto exato das skills, dos modelos e dos comentários, dentro do que está aqui.
-- Como os hooks reconhecem os comandos (expressões, casos como `git push` sem argumentos estando na `main`) e a mensagem que mostram ao bloquear.
-- A linguagem da Action de validação (shell com `gh` ou `actions/github-script`).
-- O formato do comentário de progresso, desde que permita retomar sem ambiguidade.
-- Quais modelos usar nos subagentes de implementação e revisão.
+- The exact text of the skills, the templates and the comments, within what is here.
+- How the hooks recognize the commands (expressions, cases like a bare `git push` while on `main`) and the message they show when blocking.
+- The language of the validation Action (shell with `gh` or `actions/github-script`).
+- The format of the progress comment, as long as it allows resuming without ambiguity.
+- Which models to use in the implementation and review subagents.

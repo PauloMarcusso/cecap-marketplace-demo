@@ -1,29 +1,29 @@
-# Briefing: revisar uma subtarefa ou a história inteira
+# Briefing: review a subtask or the whole story
 
-<!-- Parte variável do pedido ao agente `revisor` (.claude/agents/revisor.md, que guarda como
-revisar, o checklist e o formato do relatório). Troque cada {...} e passe o texto, sem este
-comentário, como `prompt`. Na revisão final, o escopo é a história inteira: todos os critérios
-e o intervalo origin/main...HEAD. Na de subtarefa, {CRITERIOS} = os da própria subtarefa e, dos
-da história, só os que ela entrega. -->
+<!-- Variable part of the request to the `revisor` agent (.claude/agents/revisor.md, which holds
+how to review, the checklist and the report format). Replace each {...} and pass the text, without
+this comment, as the `prompt`. In the final review, the scope is the whole story: all the criteria
+and the origin/main...HEAD range. In a subtask review, {CRITERIA} = the subtask's own and, of the
+story's, only the ones it delivers. -->
 
-Revise o escopo e o intervalo abaixo, no branch `{BRANCH}`.
+Review the scope and range below, on branch `{BRANCH}`.
 
-## O que foi pedido
+## What was asked
 
-{TEXTO_DA_SUBTAREFA_OU_HISTORIA}
+{SUBTASK_OR_STORY_TEXT}
 
-## Da história, o que se aplica
+## From the story, what applies
 
-**Critérios de aceite:**
-{CRITERIOS}
+**Acceptance criteria:**
+{CRITERIA}
 
-**Fora do escopo:**
-{FORA_DO_ESCOPO}
+**Out of scope:**
+{OUT_OF_SCOPE}
 
-**Decisões tomadas:**
-{DECISOES}
+**Decisions made:**
+{DECISIONS}
 
-## Escopo e intervalo
+## Scope and range
 
-Escopo: {ESCOPO} (subtarefa #N ou história #N inteira)
-Intervalo a revisar: `{INTERVALO}` (`<base>..HEAD` na subtarefa; `origin/main...HEAD` na revisão final)
+Scope: {SCOPE} (subtask #N or the whole story #N)
+Range to review: `{RANGE}` (`<base>..HEAD` for a subtask; `origin/main...HEAD` in the final review)

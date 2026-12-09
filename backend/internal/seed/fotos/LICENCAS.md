@@ -1,14 +1,14 @@
-# Fotos do seed: fonte e licença
+# Seed photos: source and license
 
-Estas fotos servem **só ao ambiente local**: o seed (`backend/cmd/seed`) as envia ao MinIO para a vitrine
-ter anúncios com fotos de verdade. Elas não fazem parte do produto e o seed não roda em produção.
+These photos serve **the local environment only**: the seed (`backend/cmd/seed`) uploads them to MinIO so the
+storefront has listings with real photos. They are not part of the product and the seed does not run in production.
 
-Todas vêm do Wikimedia Commons (https://commons.wikimedia.org), cada uma com a licença indicada na página
-de origem. Foram reduzidas (lado maior de 800 px) para manter o repositório leve; fora isso, não foram
-alteradas. Licenças CC BY e CC BY-SA exigem atribuição: o autor e a página de origem estão na tabela.
-Sem pessoas identificáveis e sem marca em destaque (conferido a olho, uma a uma).
+All of them come from Wikimedia Commons (https://commons.wikimedia.org), each with the license shown on the
+source page. They were downsized (longest side 800 px) to keep the repository light; otherwise they were not
+altered. CC BY and CC BY-SA licenses require attribution: the author and the source page are in the table.
+No identifiable people and no prominent brand (checked by eye, one by one).
 
-| Arquivo | Título no Commons | Página de origem | Autor | Licença |
+| File | Title on Commons | Source page | Author | License |
 |---|---|---|---|---|
 | `bicicleta.jpg` | In peace with Nature (Unsplash).jpg | https://commons.wikimedia.org/wiki/File:In_peace_with_Nature_(Unsplash).jpg | Riccardo Chiarini riccardoch | CC0 |
 | `sofa.jpg` | Sofa MET ADA256.jpg | https://commons.wikimedia.org/wiki/File:Sofa_MET_ADA256.jpg | The Metropolitan Museum of Art (Open Access) | CC0 |

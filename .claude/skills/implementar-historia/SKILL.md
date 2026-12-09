@@ -1,113 +1,115 @@
 ---
 name: implementar-historia
-description: Implementa uma história do GitHub (issue com label historia e subtarefas como sub-issues) de ponta a ponta até abrir o PR, rodar /code-review medium nele e comentar os achados validados. Use quando o dono pedir para implementar, fazer, pegar, começar ou continuar uma história, issue, subtarefa ou o próximo item do roadmap ("implemente a próxima história", "continue a história 12", "pegue o próximo do roadmap", "faça a issue 15"). Retoma pelos comentários de progresso, implementa e revisa cada subtarefa com subagentes, cumpre a definição de pronto e abre um PR só. Nunca faz merge, nunca dá push na main.
+description: Implements a GitHub story (an issue with the label historia and subtasks as sub-issues) end to end, through opening the PR, running /code-review medium on it and commenting the validated findings. Use when the owner asks to implement, do, pick up, start or continue a story, issue, subtask or the next roadmap item ("implemente a próxima história", "continue a história 12", "pegue o próximo do roadmap", "faça a issue 15"). Resumes from the progress comments, implements and reviews each subtask with subagents, meets the definition of done and opens a single PR. Never merges, never pushes to main.
 ---
 
-# Implementar história
+# Implement a story
 
-Leva uma **história** (label `historia`) até um PR pronto para revisão. As **subtarefas** são as sub-issues nativas da história (label `subtarefa`). Uma história = um branch `historia/<número>-<slug>` = um PR, que fecha ela e as subtarefas.
+Takes a **story** (label `historia`) to a PR ready for review. The **subtasks** are the story's native sub-issues (label `subtarefa`). One story = one branch `historia/<number>-<slug>` = one PR, which closes it and its subtasks.
 
-O dono quer revisar pouco e confiar: sem escopo inventado, sem "pronto" sem prova, com progresso na issue para outra sessão continuar.
+The owner wants to review little and trust the result: no invented scope, no "done" without proof, with progress on the issue so another session can continue.
 
-## Regras que valem o tempo todo
+The issue templates (`.github/ISSUE_TEMPLATE/`) are in Portuguese, and the validator reads their headings from the files. Heading map: Problema = Problem, Objetivo = Goal, Decisões tomadas = Decisions made, Decisões abertas = Open decisions, Fora do escopo = Out of scope, Critérios de aceite = Acceptance criteria, Referências = References, Subtarefas = Subtasks, Cuidados = Cautions.
 
-- **Nunca faça merge** (nem `gh pr merge`, nem `--auto`, nem `gh api`). O merge é sempre do dono.
-- **Nunca dê push na `main`.** Todo trabalho vai no branch da história.
-- **Não reescreva histórico já enviado** (nada de `--force` nem rebase de publicados): a retomada depende dos commits citados.
-- **Se um hook bloquear um comando, não contorne.** Faça o que a mensagem diz; se não resolver, pare e pergunte ao dono.
-- **O que a história pede, e os consertos pequenos que aparecerem no caminho.** O que estiver em "Fora do escopo" não se faz: foi o dono que tirou. Achou algo que merece conserto? Se for pequeno (sem mudar regra de domínio, contrato da API ou migration, e sem dependência nova), resolva aqui: commit separado com `Refs #<n-da-historia>`, teste que prove, registro em "Decisões tomadas" (comentário de progresso e PR). Se precisar de sessão própria, anote no PR e leve a proposta ao resumo. Todo achado válido tem destino: correção, proposta de história ou "Não verificado".
-- **Prova para cada critério de aceite**: um teste ou uma verificação que você rodou. Sem prova, vai para "Não verificado".
-- **Texto em português** em commits, comentários e PR.
-- **Arquivos temporários** (corpos de comentário e de PR) ficam no diretório temporário da sessão.
+## Rules that always apply
 
-## Quando parar e perguntar
+- **Never merge** (not `gh pr merge`, not `--auto`, not `gh api`). Merging is always the owner's.
+- **Never push to `main`.** All work goes on the story's branch.
+- **Do not rewrite history that was already pushed** (no `--force`, no rebasing published commits): resuming depends on the commits cited.
+- **If a hook blocks a command, do not work around it.** Do what the message says; if that does not solve it, stop and ask the owner.
+- **What the story asks, plus the small fixes that show up along the way.** What is under "Out of scope" is not done: the owner took it out. Found something worth fixing? If it is small (no change to a domain rule, the API contract or a migration, and no new dependency), solve it here: a separate commit with `Refs #<story-number>`, a test that proves it, and a record under "Decisions made" (progress comment and PR). If it needs a session of its own, note it in the PR and put the proposal in the summary. Every valid finding has a destination: a fix, a story proposal or "Not verified".
+- **Proof for every acceptance criterion**: a test or a check you ran. Without proof, it goes to "Not verified".
+- **Portuguese text** in commits, comments and PRs (the repository's convention).
+- **Temporary files** (comment and PR bodies) stay in the session's temporary directory.
 
-Pare e pergunte ao dono, no chat, só nestes casos (além dos bloqueios dos passos):
+## When to stop and ask
 
-- uma decisão que a história não resolve e que **muda o que será construído**;
-- **conflito** entre a issue e o código, o `AGENTS.md` ou uma spec;
-- necessidade de uma **dependência Go ou npm nova** (o `AGENTS.md` já exige perguntar);
-- **migration que apaga ou reescreve dados**;
-- a história parece **grande demais para um PR** (o dono resolve dividindo em duas histórias, nunca com um PR por subtarefa).
+Stop and ask the owner, in the chat, only in these cases (besides the blocks in the steps):
 
-**Fora desses casos, decida, registre e siga.** Escolha a opção mais simples que respeita a história e o `AGENTS.md`, registre no comentário de progresso e no PR e continue: sessão parada custa mais que retrabalho.
+- a decision the story does not settle and that **changes what will be built**;
+- a **conflict** between the issue and the code, `AGENTS.md` or a spec;
+- the need for a **new Go or npm dependency** (`AGENTS.md` already requires asking);
+- a **migration that deletes or rewrites data**;
+- the story looks **too big for one PR** (the owner solves it by splitting into two stories, never with one PR per subtask).
 
-## Custo: tokens e tempo
+**Outside these cases, decide, record and move on.** Pick the simplest option that respects the story and `AGENTS.md`, record it in the progress comment and in the PR, and continue: a stalled session costs more than rework.
 
-O limite de uso do dono é curto. O contexto do coordenador é o mais caro (cada turno o relê): ele fica magro e o trabalho pesado roda em subagentes:
+## Cost: tokens and time
 
-- **Limite:** trabalho de mais de **3 chamadas de ferramenta** vai para um subagente.
-- **O coordenador só faz** `gh` e `git`, despacha, lê relatórios e comenta. **Não faz:** editar código, docs ou Postman, explorar código, rodar testes ou a definição de pronto, corrigir achados, conferir o conjunto, rodar o `/code-review`, salvo dentro do limite acima.
+The owner's usage limit is short. The coordinator's context is the most expensive (every turn rereads it): it stays lean and the heavy work runs in subagents:
 
-- **Antes de despachar, só ponteiros (nomes e posições); quem lê o código é o implementador.** O briefing leva a issue, os critérios e os ponteiros. Um `grep` dos nomes que a issue cita basta; `Explore` só quando a issue não nomeia arquivos e a busca é ampla (o custo dele ainda não foi medido). O `{CONTEXTO}` registra a origem de cada ponteiro (issue, `grep`, `Explore`, diff da anterior). O `AGENTS.md` já está no contexto: não o releia nem o cole.
+- **Limit:** work of more than **3 tool calls** goes to a subagent.
+- **The coordinator only does** `gh` and `git`, dispatches, reads reports and comments. It does **not**: edit code or docs, explore code, run tests or the definition of done, fix findings, check the whole, run `/code-review`, except within the limit above.
 
-- **Modelo:** `sonnet` por padrão (implementar, revisar, corrigir, diagnosticar); `opus` só no implementador, se a primeira tentativa falhou ou a subtarefa junta migration com concorrência ou com visibilidade de contato, e no revisor, para migration, concorrência ou visibilidade de contato (para `opus`, passe `model` na ferramenta Agent, que precede o do agente). Os demais passos (conferência final do passo 6, correções dos passos 7 e 8, `/code-review` do passo 9) também usam `sonnet`. Os passos mecânicos locais (testes, lint, build, Postman: passo 7) vão para o agente `executor` (`haiku`; `subagent_type: executor`), que devolve sempre código de saída, última linha e contagem de SKIP. Resultado do executor sem essa evidência, errado ou ambíguo volta o passo para `sonnet`.
+- **Before dispatching, only pointers (names and positions); whoever reads the code is the implementer.** The briefing carries the issue, the criteria and the pointers. A `grep` for the names the issue cites is enough; `Explore` only when the issue names no files and the search is broad (its cost has not been measured yet). `{CONTEXT}` records the origin of each pointer (issue, `grep`, `Explore`, the previous one's diff). `AGENTS.md` is already in context: do not reread or paste it.
 
-- **Uma revisão por mudança:** por subtarefa só o do passo 5b; o conjunto, uma vez, pelo `/code-review` (passo 9).
+- **Model:** `sonnet` by default (implement, review, fix, diagnose); `opus` only for the implementer, if the first attempt failed or the subtask combines a migration with concurrency or with contact visibility, and for the reviewer, for a migration, concurrency or contact visibility (for `opus`, pass `model` in the Agent tool, which takes precedence over the agent's). The other steps (the final check in step 6, the fixes in steps 7 and 8, the `/code-review` in step 9) also use `sonnet`. The local mechanical steps (tests, lint, build: step 7) go to the `executor` agent (`haiku`; `subagent_type: executor`), which always returns exit code, last line and SKIP count. An executor result without that evidence, wrong or ambiguous sends the step back to `sonnet`.
 
-## 1. Achar a história
+- **One review per change:** per subtask only the one in step 5b; the whole, once, by `/code-review` (step 9).
 
-**O dono indicou uma issue** ("história #12"):
+## 1. Find the story
+
+**The owner pointed at an issue** ("story #12"):
 
 ```bash
 gh issue view <n> --json number,title,state,labels,parent,blockedBy,subIssues
 ```
 
-- Label `historia`: é ela.
-- Label `subtarefa`: a unidade de trabalho é a história-mãe (`parent`). Siga com ela; se a subtarefa pedida não for a próxima pela ordem (passo 3), pergunte ao dono antes.
-- Nenhuma das duas: diga que não está no formato de história (`nova-historia` cria) e pare.
+- Label `historia`: that is it.
+- Label `subtarefa`: the unit of work is the parent story (`parent`). Go on with it; if the requested subtask is not the next one by order (step 3), ask the owner first.
+- Neither: say it is not in the story format (`nova-historia` creates it) and stop.
 
-**O dono pediu "a próxima"**: ela vem do Roadmap, a issue **fixada** de título exato "Roadmap".
+**The owner asked for "the next one"**: it comes from the Roadmap, the **pinned** issue titled exactly "Roadmap".
 
 ```bash
 gh issue list --state open --search "Roadmap in:title" --json number,title,isPinned
 ```
 
-Use a de `title` exato `Roadmap` e `isPinned` verdadeiro; se não houver exatamente uma, avise e pare.
+Use the one with `title` exactly `Roadmap` and `isPinned` true; if there is not exactly one, warn and stop.
 
 ```bash
-gh issue view <n-do-roadmap> --json body --jq .body
+gh issue view <roadmap-number> --json body --jq .body
 ```
 
-A seção **"Histórias"** é uma lista ordenada `- [ ] #N título`; a ordem é a de implementação. Para cada item, em ordem:
+The **"Histórias"** section is an ordered list `- [ ] #N title`; the order is the implementation order. For each item, in order:
 
 ```bash
 gh issue view <N> --json number,title,state,labels,blockedBy
 ```
 
-A próxima é a **primeira** `OPEN` sem issue aberta em `blockedBy.nodes`. Ignore as outras seções. Se nenhuma servir, diga ao dono por quê e pare.
+The next one is the **first** `OPEN` one with no open issue in `blockedBy.nodes`. Ignore the other sections. If none qualifies, tell the owner why and stop.
 
-## 2. Conferir se está completa
+## 2. Check that it is complete
 
-Diga qual história vai implementar e siga. O pedido do dono no chat é a aprovação. Confira, senão pare e diga o que falta:
+Say which story you are going to implement and go on. The owner's request in the chat is the approval. Check, otherwise stop and say what is missing:
 
-- `state` igual a `OPEN` e a label `historia` (do passo 1);
-- nenhuma issue aberta em `blockedBy.nodes`;
-- o validador sem queixas:
-
-```bash
-python3 .github/scripts/validar_issue.py <n-da-historia> --somente-verificar
-```
-
-Precisa dar `Validação ok` (saída 0). Saída 1 lista o que falta. Saída 2 é falha ao consultar o GitHub: tente de novo uma vez; se persistir, pare e avise (nunca é "ok"). **Sempre com `--somente-verificar`**: sem a flag ele remove a label e comenta na issue, papel da Action. Não corrija a issue: é do dono.
-
-## 3. Retomar ou começar
-
-A árvore precisa estar limpa (`git status --porcelain` vazio); se não, pare e pergunte, sem descartar nem guardar mudanças do dono.
-
-**A ordem das subtarefas é a ordem de `subIssues`:**
+- `state` equal to `OPEN` and the label `historia` (from step 1);
+- no open issue in `blockedBy.nodes`;
+- the validator with no complaints:
 
 ```bash
-gh issue view <n-da-historia> --json subIssues --jq '.subIssues.nodes[] | "#\(.number) \(.state) \(.title)"'
+python3 .github/scripts/validar_issue.py <story-number> --somente-verificar
 ```
 
-**Os comentários de progresso** começam com o marcador `<!-- progresso-historia -->`:
+It must print `Validação ok` (exit 0). Exit 1 lists what is missing. Exit 2 is a failure to query GitHub: try once more; if it persists, stop and warn (it is never "ok"). **Always with `--somente-verificar`**: without the flag it removes the label and comments on the issue, which is the Action's job. Do not fix the issue: it is the owner's.
+
+## 3. Resume or start
+
+The tree must be clean (`git status --porcelain` empty); if not, stop and ask, without discarding or stashing the owner's changes.
+
+**The order of the subtasks is the order of `subIssues`:**
 
 ```bash
-gh issue view <n-da-historia> --json comments --jq '.comments[] | select(.body | startswith("<!-- progresso-historia -->")) | .body'
+gh issue view <story-number> --json subIssues --jq '.subIssues.nodes[] | "#\(.number) \(.state) \(.title)"'
 ```
 
-E o branch, se já existir:
+**The progress comments** start with the marker `<!-- progresso-historia -->`:
+
+```bash
+gh issue view <story-number> --json comments --jq '.comments[] | select(.body | startswith("<!-- progresso-historia -->")) | .body'
+```
+
+And the branch, if it already exists:
 
 ```bash
 git fetch origin
@@ -116,171 +118,171 @@ git branch --list "historia/<n>-*"
 gh pr list --state open --head historia/<n>-<slug> --json url
 ```
 
-- **Já há PR aberto** para o branch: não abra outro. Diga ao dono o link e pare (se ele pediu ajustes, faça-os no mesmo branch).
-- **Há comentários de progresso ou branch (remoto ou local)**: continue nele (`git switch historia/<n>-<slug>`, depois `git pull --ff-only` se houver branch remoto; se o local e o remoto divergiram, pergunte ao dono). As subtarefas concluídas são as que aparecem em alguma linha `Subtarefa concluída: #N`. Retome na **primeira subtarefa, na ordem de `subIssues`, sem essa linha**. Confira com `git log --oneline origin/main..HEAD`. Depois, procure **trabalho parcial** de uma sessão que caiu (veja abaixo).
-- **Nada disso**: a `main` tem de estar sempre atualizada, então todo branch novo nasce da `origin/main` recém-buscada (`fetch` logo antes), nunca de uma `main` local atrasada. Slug: título em minúsculas, sem acentos, com hífens, até uns 40 caracteres.
+- **There is already an open PR** for the branch: do not open another. Give the owner the link and stop (if they asked for adjustments, make them on the same branch).
+- **There are progress comments or a branch (remote or local)**: continue on it (`git switch historia/<n>-<slug>`, then `git pull --ff-only` if there is a remote branch; if local and remote diverged, ask the owner). The completed subtasks are the ones that appear in some `Subtask completed: #N` line. Resume at the **first subtask, in `subIssues` order, without that line**. Check with `git log --oneline origin/main..HEAD`. Then look for **partial work** from a session that dropped (see below).
+- **None of that**: `main` must always be up to date, so every new branch starts from the freshly fetched `origin/main` (`fetch` right before), never from a stale local `main`. Slug: title in lowercase, no accents, with hyphens, up to about 40 characters.
 
 ```bash
 git fetch origin
 git switch --no-track -c historia/<n>-<slug> origin/main
 ```
 
-**Trabalho parcial ao retomar.** A **base de retomada** é o último sha da linha `Commits:` do último comentário de progresso; sem comentário ainda, é `git merge-base origin/main HEAD`. Os commits parciais são:
+**Partial work when resuming.** The **resume base** is the last sha on the `Commits:` line of the last progress comment; with no comment yet, it is `git merge-base origin/main HEAD`. The partial commits are:
 
 ```bash
-git log --oneline <base-de-retomada>..HEAD
+git log --oneline <resume-base>..HEAD
 ```
 
-Lista vazia: a subtarefa começa do zero. Com commits: são dela (confira o `Refs #N`; se apontarem para outra, é conflito: pergunte ao dono). Cobre queda no meio da subtarefa ou entre o push (5e) e o comentário (5f). No passo 5 a base é a de retomada e os commits entram no `{TRABALHO_ANTERIOR}` (5a).
+Empty list: the subtask starts from zero. With commits: they are its own (check the `Refs #N`; if they point to another, it is a conflict: ask the owner). This covers a drop in the middle of the subtask or between the push (5e) and the comment (5f). In step 5 the base is the resume base and the commits go into `{PREVIOUS_WORK}` (5a).
 
-Subtarefa fechada sem registro de conclusão, ou `blockedBy` que contradiz a ordem de `subIssues`: pergunte ao dono.
+A subtask closed with no completion record, or a `blockedBy` that contradicts the order of `subIssues`: ask the owner.
 
-## 4. Ler o contexto
+## 4. Read the context
 
-Leia, antes da primeira subtarefa, só o que é da issue:
+Before the first subtask, read only what belongs to the issue:
 
-- a história inteira e o corpo de cada subtarefa (`gh issue view <N> --json number,title,body`);
-- o que estiver em "Referências": PRs e issues (`gh pr view <N>`, `gh issue view <N>`). Specs, guia de testes e `AGENTS.md` viram ponteiros.
+- the whole story and the body of each subtask (`gh issue view <N> --json number,title,body`);
+- what is under "References": PRs and issues (`gh pr view <N>`, `gh issue view <N>`). Specs and `AGENTS.md` become pointers.
 
-Não leia o código nem o `AGENTS.md`: conflito com eles aparece nos relatórios (`PRECISA_DE_CONTEXTO`, `BLOQUEADO`) e cai em "Quando parar e perguntar".
+Do not read the code or `AGENTS.md`: a conflict with them shows up in the reports (`NEEDS_CONTEXT`, `BLOCKED`) and falls under "When to stop and ask".
 
-A história faz o papel de plano. Avalie se cabe num PR.
+The story plays the role of the plan. Judge whether it fits in one PR.
 
-## 5. Para cada subtarefa, em ordem
+## 5. For each subtask, in order
 
-Para a subtarefa `#N`, anote a **base** (`git rev-parse HEAD`) antes de começar; na retomada com commits parciais (passo 3), a base de retomada, nunca o `HEAD`, para a revisão incluir o trabalho anterior. Guarde a base de cada subtarefa: o diff da anterior é `<base-da-anterior>..<base-atual>`.
+For subtask `#N`, note the **base** (`git rev-parse HEAD`) before starting; when resuming with partial commits (step 3), the resume base, never `HEAD`, so the review includes the earlier work. Keep each subtask's base: the previous one's diff is `<previous-base>..<current-base>`.
 
-**a) Implementar.** Leia `implementador.md` (nesta pasta), troque cada `{...}` e passe o texto como `prompt` do agente `implementador` (`subagent_type: implementador`). Em `{CRITERIOS_DA_HISTORIA}` vão só os critérios da história que esta subtarefa entrega (os de outras subtarefas ficam de fora). Em `{CONTEXTO}` vão o texto da issue e os **ponteiros** (seções do `AGENTS.md`, arquivos de `docs/regras/` e do guia, contrato da API das anteriores) e os arquivos de partida: de uma subtarefa anterior, `git diff --name-only <base-da-anterior>..<base-atual>` (na retomada, sem as bases, os shas da linha `Commits:` do comentário de progresso da subtarefa anterior, do mais antigo ao mais recente: `git diff --name-only <primeiro-sha>^..<último-sha>`); senão, `arquivo:linha` e teste vizinho achados por `grep` de nomes citados na issue ou por um `Explore` (veja "Custo"). Ponteiro, nunca resumo do código. Em `{TRABALHO_ANTERIOR}` vão as subtarefas já concluídas com seus shas e, na retomada, os commits parciais desta subtarefa (sha e assunto) com o pedido de **continuar a partir deles, sem refazer**. Se os parciais já cobrem todos os critérios, pule para a revisão. Modelo: ver "Custo".
+**a) Implement.** Read `implementador.md` (in this folder), replace each `{...}` and pass the text as the `prompt` of the `implementador` agent (`subagent_type: implementador`). `{STORY_CRITERIA}` takes only the story's criteria that this subtask delivers (those of other subtasks stay out). `{CONTEXT}` takes the issue text and the **pointers** (sections of `AGENTS.md`, files in `docs/regras/`, the API contract of the previous ones) and the starting files: from a previous subtask, `git diff --name-only <previous-base>..<current-base>` (when resuming, without the bases, the shas from the `Commits:` line of the previous subtask's progress comment, oldest to newest: `git diff --name-only <first-sha>^..<last-sha>`); otherwise, `file:line` and the neighboring test found by `grep` of names cited in the issue or by an `Explore` (see "Cost"). A pointer, never a summary of the code. `{PREVIOUS_WORK}` takes the subtasks already completed with their shas and, when resuming, this subtask's partial commits (sha and subject) with the request to **continue from them, without redoing**. If the partial work already covers all the criteria, skip to the review. Model: see "Cost".
 
-**Reuso do implementador, só em trabalho de skills, agentes e docs do fluxo** (tarefas de texto, contexto pequeno). Guarde o id do agente que vem no resultado do despacho; nas subtarefas seguintes do mesmo tipo, continue o mesmo por `SendMessage` (ferramenta adiada: `ToolSearch` com `select:SendMessage`; alcança também agentes em segundo plano, pelo id) só se a subtarefa anterior tocou poucos arquivos (até uns 5 em `git diff --name-only <base-da-anterior>..<base-atual>`) e o agente respondeu em poucos turnos (heurística provisória, até haver medição); senão, agente novo. Subtarefa mista (texto de skill e código) conta como backend/frontend: agente novo; na dúvida, agente novo. **Em backend e frontend, um agente novo por subtarefa**, com os ponteiros do briefing: um agente reaproveitado relê o contexto acumulado a cada turno e, em backend, isso custou mais que uma descoberta nova; até haver medição em backend, não se reaproveita. A mensagem de continuação repete o briefing com o que muda: número (`Refs #N`), texto e critérios da nova subtarefa, o "Fora do escopo" e as decisões que valem, e o que a anterior tocou (arquivos pelo intervalo acima). Se o agente não existir mais, despache de novo com `{TRABALHO_ANTERIOR}` e os commits parciais. O revisor é sempre outro agente e nunca é reaproveitado. Conforme o status do relatório (vale também para o reaproveitado):
+**Reusing the implementer, only on work on skills, agents and flow docs** (text tasks, small context). Keep the agent id that comes in the dispatch result; for the following subtasks of the same kind, continue the same one by `SendMessage` (a deferred tool: `ToolSearch` with `select:SendMessage`; it also reaches background agents, by id) only if the previous subtask touched few files (up to about 5 in `git diff --name-only <previous-base>..<current-base>`) and the agent answered in few turns (provisional heuristic, until there is measurement); otherwise, a new agent. A mixed subtask (skill text and code) counts as backend/frontend: new agent; when in doubt, new agent. **In backend and frontend, a new agent per subtask**, with the briefing's pointers: a reused agent rereads the accumulated context every turn and, in backend, that cost more than a fresh discovery; until there is measurement in backend, it is not reused. The continuation message repeats the briefing with what changes: number (`Refs #N`), the new subtask's text and criteria, the "Out of scope" and the decisions that apply, and what the previous one touched (files by the interval above). If the agent no longer exists, dispatch again with `{PREVIOUS_WORK}` and the partial commits. The reviewer is always another agent and is never reused. According to the report's status (it also applies to the reused one):
 
-- `FEITO`: siga para a revisão.
-- `FEITO_COM_RESSALVAS`: leia as ressalvas; resolva o que for simples ou leve à revisão.
-- `PRECISA_DE_CONTEXTO`: dê o contexto que falta (por `SendMessage` ao agente reaproveitado; despacho novo, ao agente novo). Se a dúvida for um caso de "Quando parar e perguntar", pergunte ao dono.
-- `BLOQUEADO`: entenda o motivo. Mude algo (mais contexto, modelo mais capaz, pedaço menor) antes de despachar de novo; não repita o mesmo pedido. Se for caso de perguntar, pergunte.
+- `DONE`: go on to the review.
+- `DONE_WITH_CONCERNS`: read the caveats; solve what is simple or take it to the review.
+- `NEEDS_CONTEXT`: give the missing context (by `SendMessage` to the reused agent; a new dispatch, to the new agent). If the doubt is a case of "When to stop and ask", ask the owner.
+- `BLOCKED`: understand the reason. Change something (more context, a more capable model, a smaller piece) before dispatching again; do not repeat the same request. If it is a case for asking, ask.
 
-**Subtarefa trivial** (até 3 chamadas de ferramenta, sem regra de domínio nem migration) pode ser feita por você, seguindo o `.claude/agents/implementador.md`; segue com revisão e comentário.
+**A trivial subtask** (up to 3 tool calls, no domain rule or migration) can be done by you, following `.claude/agents/implementador.md`; it continues with the review and the comment.
 
-**b) Revisar.** Despache um revisor só quando o diff da subtarefa tocar regra de domínio, autenticação, visibilidade de contato, migration, lógica de backend, sessão/token no frontend ou skill, agente, hook ou CI (mudam os portões do próprio fluxo). Nesse caso, leia `revisor.md` (nesta pasta), preencha com a subtarefa, os trechos da história e o intervalo `<base>..HEAD` (`{CRITERIOS}` = os critérios da subtarefa mais os critérios da história que ela entrega; o que outra subtarefa cobre não entra), e despache um subagente **novo** (`subagent_type: revisor`), nunca o que implementou nem um revisor anterior. Modelo: ver "Custo".
+**b) Review.** Dispatch a reviewer only when the subtask's diff touches a domain rule, authentication, contact visibility, a migration, backend logic, session/token in the frontend, or a skill, agent, hook or CI (they change the flow's own gates). In that case, read `revisor.md` (in this folder), fill it with the subtask, the story's excerpts and the `<base>..HEAD` range (`{CRITERIA}` = the subtask's criteria plus the story's criteria that it delivers; what another subtask covers does not go in), and dispatch a **new** subagent (`subagent_type: revisor`), never the one that implemented nor a previous reviewer. Model: see "Cost".
 
-Nos demais casos (só frontend sem sessão/token, seed, docs, Postman), confira pelo relatório que cada critério tem teste ou verificação rodada e anote `Revisão: conferida pelo coordenador`. O `/code-review` do passo 9 revê o conjunto.
+In the other cases (frontend only with no session/token, seed, docs), check from the report that each criterion has a test or a check that was run and note `Review: checked by the coordinator`. The `/code-review` in step 9 reviews the whole.
 
-**c) Corrigir.** Se a revisão trouxer achados, corrija (direto só se couber em até 3 chamadas; senão, nas subtarefas em que o reuso vale (skills, agentes, docs), o agente reaproveitado, com os achados na mensagem; em backend e frontend, agente novo com os achados no briefing, em `{TRABALHO_ANTERIOR}`) e revise de novo o intervalo inteiro da subtarefa. Quem corrige um achado e já implementou carrega o raciocínio dele: em qualquer ramo (inclusive a correção direta) a re-revisão é sempre por revisor novo. Só descarte achado com evidência (passo 9) e registre-a no comentário.
+**c) Fix.** If the review brings findings, fix them (directly only if it fits in up to 3 calls; otherwise, in subtasks where reuse applies (skills, agents, docs), the reused agent, with the findings in the message; in backend and frontend, a new agent with the findings in the briefing, in `{PREVIOUS_WORK}`) and review the subtask's whole range again. Whoever fixes a finding and already implemented carries their own reasoning: in any branch (including the direct fix) the re-review is always by a new reviewer. Only discard a finding with evidence (step 9) and record it in the comment.
 
-**d) Commits.** Cada commit referencia a subtarefa com a linha `Refs #N` na mensagem (o fechamento fica para o PR). Confira com `git log --oneline <base>..HEAD`.
+**d) Commits.** Each commit references the subtask with the line `Refs #N` in the message (closing is left to the PR). Check with `git log --oneline <base>..HEAD`.
 
-**e) Enviar o branch** ao remoto, para outra sessão ou outro clone conseguir retomar. Só o branch da história, nunca a `main`:
+**e) Push the branch** to the remote, so another session or another clone can resume. Only the story's branch, never `main`:
 
 ```bash
 git push -u origin historia/<n>-<slug>
 ```
 
-**f) Comentar o progresso na história.** Grave o corpo num arquivo temporário e publique:
+**f) Comment the progress on the story.** Write the body to a temporary file and publish:
 
 ```bash
-gh issue comment <n-da-historia> --body-file <arquivo-temporario.md>
+gh issue comment <story-number> --body-file <temporary-file.md>
 ```
 
-O formato é fixo, para a retomada não ter ambiguidade:
+The format is fixed, so that resuming has no ambiguity:
 
 ```markdown
 <!-- progresso-historia -->
-Subtarefa concluída: #N <título>
+Subtask completed: #N <title>
 Branch: historia/<n>-<slug>
-Commits: <sha curto> <assunto>, <sha curto> <assunto>
-Revisão: aprovada (<achados corrigidos, em uma linha, ou "sem achados">) | conferida pelo coordenador
-Decisões tomadas: <cada decisão e o motivo, ou "Nenhuma">
-Próxima subtarefa: #M <título> (ou "Nenhuma: falta conferência final e PR")
+Commits: <short sha> <subject>, <short sha> <subject>
+Review: approved (<findings fixed, on one line, or "no findings">) | checked by the coordinator
+Decisions made: <each decision and the reason, or "None">
+Next subtask: #M <title> (or "None: final check and PR remain")
 ```
 
-Em `Commits:`, todos os da subtarefa (`git log --reverse --oneline <base>..HEAD`), do mais antigo ao mais recente: o último sha é a base de retomada.
+In `Commits:`, all of the subtask's (`git log --reverse --oneline <base>..HEAD`), oldest to newest: the last sha is the resume base.
 
-## 6. Conferência final
+## 6. Final check
 
-Com todas as subtarefas concluídas, despache **um subagente** para conferir o conjunto, com a história, os critérios e os comentários de progresso. Ele devolve só "critério -> evidência" e o que corrigiu:
+With all subtasks completed, dispatch **one subagent** to check the whole, with the story, the criteria and the progress comments. It returns only "criterion -> evidence" and what it fixed:
 
-- **Cada critério de aceite da história tem evidência**, tirada dos relatórios e dos comentários de progresso. Critério sem evidência: resolva antes do PR ou leve a "Não verificado".
-- **O `AGENTS.md` acompanha a história:** regra de domínio nova, rota com ou sem limite, a lista de designs prontos. O contrato detalhado vai no arquivo do tema em `docs/regras/` (ou num novo) e o resumo do que não pode ser enfraquecido vai no `AGENTS.md`. Se faltar, ele atualiza.
-- **Guia de testes e Postman** batem com o contrato final da API, quando ele mudou.
+- **Each acceptance criterion of the story has evidence**, taken from the reports and the progress comments. A criterion without evidence: solve it before the PR or take it to "Not verified".
+- **`AGENTS.md` follows the story:** a new domain rule, a route with or without a limit, the list of finished designs. The detailed contract goes in the topic file in `docs/regras/` (or a new one) and the summary of what must not be weakened goes in `AGENTS.md`. If it is missing, it updates it.
+- **The rules in `docs/regras/`** match the final API contract, when it changed.
 
-O que ele corrigir: commit com `Refs #<n-da-historia>` e push.
+What it fixes: a commit with `Refs #<story-number>` and push.
 
-## 7. Definição de pronto
+## 7. Definition of done
 
-O CI é dono da suíte inteira ("Definition of done", item 4 do `AGENTS.md`). Localmente roda só o que pega erro barato, por **um subagente `executor`** (`subagent_type: executor`, veja "Custo"), que devolve `Resultado: passou | falhou` e, por comando, código de saída, última linha e SKIP (ou `não rodou: <motivo>`). O pedido ao executor lista os comandos completos; em teste Go ele roda **sempre** com `-v` (ou `-json`) para contar o SKIP, e em teste de repositório inclui `docker compose up -d --wait postgres` (na raiz) e `TEST_DATABASE_URL="postgres://cecap:cecap@localhost:<POSTGRES_PORT do .env, padrão 5432>/cecap_test?sslmode=disable"` (sem os dois, esses testes são pulados em silêncio); ele para os containers que subiu. Você confere o SKIP: `passou` com SKIP > 0 em testes de repositório, ou `SKIP: n/d` (contagem não obtida, nunca zero), não conta como verificado e vai para "Não verificado":
+CI owns the whole suite ("Definition of done", item 4 of `AGENTS.md`). Locally run only what catches cheap errors, by **one `executor` subagent** (`subagent_type: executor`, see "Cost"), which returns `Result: passed | failed` and, per command, exit code, last line and SKIP (or `did not run: <reason>`). The request to the executor lists the complete commands; for Go tests it **always** runs with `-v` (or `-json`) to count the SKIP, and for repository tests it includes `docker compose up -d --wait postgres` (at the root) and `TEST_DATABASE_URL="postgres://cecap:cecap@localhost:<POSTGRES_PORT from .env, default 5432>/cecap_test?sslmode=disable"` (without both, those tests are skipped silently); it stops the containers it started. You check the SKIP: `passed` with SKIP > 0 in repository tests, or `SKIP: n/a` (count not obtained, never zero), does not count as verified and goes to "Not verified":
 
-- **Testes focados** do que mudou: o pacote Go ou os arquivos do Vitest tocados.
-- **Backend alterado:** `gofmt -l .` vazio e `go vet ./...` limpo em `backend/` (o hook do `gh pr create` confere de qualquer forma).
-- **Frontend alterado:** `npm run lint` e `npm run build` em `frontend/`, sem erros novos.
-- **Contrato da API, contas do seed ou bairros mudaram:** atualize `docs/testing/GUIA-DE-TESTES.md` e a collection do Postman em `docs/testing/postman/`. O CI não roda o Postman: rode a collection só se o contrato mudou, uma vez.
+- **Focused tests** of what changed: the touched Go package or the Vitest files.
+- **Backend changed:** `gofmt -l .` empty and `go vet ./...` clean in `backend/` (the `gh pr create` hook checks anyway).
+- **Frontend changed:** `npm run lint` and `npm run build` in `frontend/`, with no new errors.
+- **API contract, seed accounts or neighborhoods changed:** update the matching file in `docs/regras/`.
 
-**Exceção, suíte completa local** (`make test`, ou `go test ./...` com `TEST_DATABASE_URL` e `npm test -- --run`): a história tem **migration**, **concorrência** (travas, transações simultâneas) ou muda o **contrato da API**. Sem `TEST_DATABASE_URL` os testes de repositório são pulados: **não** é verificado (teste pulado não conta).
+**Exception, full local suite** (`make test`, or `go test ./...` with `TEST_DATABASE_URL` and `npm test -- --run`): the story has a **migration**, **concurrency** (locks, simultaneous transactions) or changes the **API contract**. Without `TEST_DATABASE_URL` repository tests are skipped: it is **not** verified (a skipped test does not count).
 
-**Um passo pesado por vez** (suíte, build, Postman, containers), nunca em paralelo. Os subagentes param os containers que subiram (`docker compose stop`, sem `make reset`); ao fim, confira com `docker compose ps` e pare o que sobrou.
+**One heavy step at a time** (suite, build, containers), never in parallel. The subagents stop the containers they started (`docker compose stop`, no `make reset`); at the end, check with `docker compose ps` and stop whatever is left.
 
-Falhou algo (ou o executor veio sem a evidência): correção ou nova rodada por subagente (modelo: ver "Custo"); commit, push, rode de novo. O que não rodou vai para "Não verificado" no PR.
+Something failed (or the executor came back without the evidence): a fix or a new round by a subagent (model: see "Cost"); commit, push, run again. What did not run goes to "Not verified" in the PR.
 
-## 8. Abrir o PR
+## 8. Open the PR
 
-Modelo (corpo em arquivo temporário):
+Template (body in a temporary file):
 
 ```markdown
-Closes #<n-da-historia>
-Closes #<n-subtarefa-1>
-Closes #<n-subtarefa-2>
+Closes #<story-number>
+Closes #<subtask-1-number>
+Closes #<subtask-2-number>
 
-## O que muda
+## What changes
 
-<duas a cinco linhas, do ponto de vista de quem usa>
+<two to five lines, from the point of view of whoever uses it>
 
-## Critérios de aceite
+## Acceptance criteria
 
-| Critério de aceite | Evidência |
+| Acceptance criterion | Evidence |
 |---|---|
-| <critério, como está na história> | <teste (nome e arquivo) ou verificação (comando e resultado)> |
+| <criterion, as in the story> | <test (name and file) or check (command and result)> |
 
-## Decisões tomadas durante a implementação
+## Decisions made during implementation
 
-<as dos comentários de progresso, ou "Nenhuma">
+<those from the progress comments, or "None">
 
-## Não verificado
+## Not verified
 
-<o que não foi rodado ou comprovado, e por quê; ou "Nada">
+<what was not run or proven, and why; or "Nothing">
 ```
 
-Uma linha `Closes` para a história e para **cada** subtarefa; a tabela traz os critérios da história e os das subtarefas que ela não cobre.
+A `Closes` line for the story and for **each** subtask; the table carries the story's criteria and those of the subtasks it does not cover.
 
 ```bash
-gh pr create --base main --head historia/<n>-<slug> --title "<título da história>" --body-file <arquivo-temporario.md>
+gh pr create --base main --head historia/<n>-<slug> --title "<story title>" --body-file <temporary-file.md>
 ```
 
-Se o hook bloquear, siga a regra do início.
+If the hook blocks it, follow the rule at the top.
 
-Acompanhe o CI você mesmo, depois do `/code-review` e a cada push, com um comando só: `gh pr checks <n-do-pr> --json name,state,bucket`. `pending` não é passou: aguarde com `gh pr checks <n-do-pr> --watch` (se estourar o limite de 10 min do Bash em primeiro plano, rode de novo ou em segundo plano) ou olhe de novo; nunca conte `pending` como passou. CI vermelho não é pronto: diagnostique e corrija por subagente (modelo: ver "Custo"). Se ainda rodar no resumo: "Não verificado".
+Watch CI yourself, after the `/code-review` and at each push, with a single command: `gh pr checks <pr-number> --json name,state,bucket`. `pending` is not passed: wait with `gh pr checks <pr-number> --watch` (if it hits the 10-minute foreground limit of Bash, run again or in the background) or look again; never count `pending` as passed. Red CI is not done: diagnose and fix by subagent (model: see "Cost"). If it is still running at the summary: "Not verified".
 
-**Comece a resposta com o link completo do PR** e repita-o no resumo final, com o "Não verificado" e as decisões.
+**Begin the answer with the full PR link** and repeat it in the final summary, with the "Not verified" and the decisions.
 
-## 9. Revisar o PR com `/code-review medium`
+## 9. Review the PR with `/code-review medium`
 
-Após abrir o PR, despache **um subagente novo** que roda a skill `code-review` com os argumentos `medium <n-do-pr>`, sem `--comment` e sem `--fix`, e devolve **só os achados** (arquivo, linha, defeito, cenário de falha). Validar, corrigir e comentar é com você, abaixo.
+After opening the PR, dispatch **a new subagent** that runs the `code-review` skill with the arguments `medium <pr-number>`, without `--comment` and without `--fix`, and returns **only the findings** (file, line, defect, failure scenario). Validating, fixing and commenting is up to you, below.
 
-**Validar cada achado antes de corrigir.** Todo achado do `/code-review` é real até você provar o contrário lendo o código: nenhum é descartado por suposição, pelo arquivo em que está ou por parecer de outra história. Estar fora do diff não é motivo para deixar de validar nem de aplicar. Para cada um, abra o trecho, reproduza o cenário de falha e anote a evidência. Classifique:
+**Validate each finding before fixing.** Every `/code-review` finding is real until you prove otherwise by reading the code: none is discarded by assumption, by the file it is in or because it looks like another story's. Being outside the diff is not a reason to skip validating nor to skip applying. For each one, open the snippet, reproduce the failure scenario and note the evidence. Classify:
 
-- **Aplicar:** o problema existe e cabe nesta sessão sem mudar regra de domínio, contrato da API ou migration, e sem dependência nova. Vale também para código fora do diff.
-- **História nova:** o problema existe, mas a correção é grande demais para esta sessão ou muda regra de domínio, contrato da API ou migration. Registre no comentário do PR (defeito, evidência, por que é grande) e proponha a história no resumo (`nova-historia`). Se mudar regra de domínio, pergunte ao dono antes.
-- **Não procede:** só com evidência (registre-a no comentário) de que o problema não existe (o trecho que o impede, o teste que passa, o commit que já o corrigiu) ou de que o achado contraria o `AGENTS.md` ou uma spec (cite a regra), ou de que está em "Fora do escopo" da história (cite a linha). "Fora do diff", "parece de outro PR" e "não conferi" não são motivos. Sem validar, o achado vai para "Não verificado" do PR e do resumo, com o motivo.
+- **Apply:** the problem exists and fits in this session without changing a domain rule, the API contract or a migration, and with no new dependency. It also applies to code outside the diff.
+- **New story:** the problem exists, but the fix is too big for this session or changes a domain rule, the API contract or a migration. Record it in the PR comment (defect, evidence, why it is big) and propose the story in the summary (`nova-historia`). If it changes a domain rule, ask the owner first.
+- **Does not hold:** only with evidence (record it in the comment) that the problem does not exist (the snippet that prevents it, the test that passes, the commit that already fixed it) or that the finding contradicts `AGENTS.md` or a spec (cite the rule), or that it is under the story's "Out of scope" (cite the line). "Outside the diff", "looks like another PR's" and "I did not check" are not reasons. Without validating, the finding goes to "Not verified" in the PR and the summary, with the reason.
 
-**Aplique os achados "Aplicar"** como no passo 5 (implementador; direto só dentro do limite; a re-revisão é por revisor novo, veja 5c): commit com `Refs #<n-da-historia>`, testes de novo, `git push`. Se cair em "Quando parar e perguntar", pergunte antes.
+**Apply the "Apply" findings** as in step 5 (implementer; directly only within the limit; the re-review is by a new reviewer, see 5c): a commit with `Refs #<story-number>`, tests again, `git push`. If it falls under "When to stop and ask", ask first.
 
-**Comentar no PR** depois do push, para os shas existirem no remoto, com `gh pr comment <n-do-pr> --body-file <arquivo-temporario.md>`. Um único comentário, com:
+**Comment on the PR** after the push, so the shas exist on the remote, with `gh pr comment <pr-number> --body-file <temporary-file.md>`. A single comment, with:
 
-- cada achado, com arquivo e linha;
-- para os aplicados: a solução aplicada e o sha do commit;
-- para os de "História nova": o defeito, a evidência e por que não cabe aqui;
-- para os "Não procede": a evidência, em uma ou duas frases. Afirme só o que verificou.
+- each finding, with file and line;
+- for the applied ones: the solution applied and the commit sha;
+- for the "New story" ones: the defect, the evidence and why it does not fit here;
+- for the "Does not hold" ones: the evidence, in one or two sentences. State only what you verified.
 
-**Se a revisão não rodar** (erro, GitHub inacessível), registre o motivo em "Não verificado" do PR e do resumo.
+**If the review does not run** (error, GitHub unreachable), record the reason in "Not verified" of the PR and the summary.
 
-## 10. Não fazer merge
+## 10. Do not merge
 
-O trabalho termina com o PR aberto e revisado: sem merge, sem auto-merge, sem fechar issues à mão. O PR as fecha no merge do dono.
+The work ends with the PR open and reviewed: no merge, no auto-merge, no closing issues by hand. The PR closes them when the owner merges.

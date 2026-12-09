@@ -1,162 +1,129 @@
 # Cecap Marketplace
 
-Marketplace de bairro que nasceu no Parque Cecap (Guarulhos) e está aberto a qualquer bairro: vitrine pública de anúncios entre vizinhos. O bairro vem do CEP do cadastro e decide só quem vê o contato "Só do meu bairro"; qualquer bairro publica. API em Go (Gin) + PostgreSQL + armazenamento S3; frontend em React (PWA instalável).
+[![CI](https://github.com/PauloMarcusso/cecap-marketplace-demo/actions/workflows/ci.yml/badge.svg)](https://github.com/PauloMarcusso/cecap-marketplace-demo/actions/workflows/ci.yml)
+![Go](https://img.shields.io/badge/Go-Gin-00ADD8?logo=go&logoColor=white)
+![React](https://img.shields.io/badge/React_19-Vite-61DAFB?logo=react&logoColor=black)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-installable-5A0FC8)
 
-## Sobre esta cópia (portfólio)
+**Neighborhood classifieds.** People who live nearby post and find what they need: items for sale, rentals, services, giveaways, wanted ads and real estate. It started in Parque Cecap (Guarulhos, SP, Brazil) and is open to any neighborhood, with no neighborhood having more rights than another.
 
-Cópia do projeto sem histórico e sem dados pessoais: contas, telefones e fotos da seed são fictícios, e o caminho do módulo Go, o domínio e o usuário do GitHub foram trocados por valores genéricos (`example.com`, `cecap.example`). Foi construída por uma pessoa, com IA como parceira de desenvolvimento, e o fluxo que mantém isso confiável está versionado aqui:
+It is more than a CRUD app: the neighborhood comes from the postal code (CEP), contact details only show to people entitled to see them, every admin action leaves a trail, and privacy (Brazil's LGPD) is part of the design, not bolted on later.
 
-| Onde | O que mostra |
+> This is a public copy of the project, with no history and no personal data. Accounts, phone numbers and photos are fictional. There is no live instance: run it locally with one command (below). The app's user interface is in Brazilian Portuguese, because it is built for Brazilian neighbors; the documentation is in English.
+
+![Home page with search, a carousel of sponsored highlights and category filters](docs/img/home.png)
+
+| A listing as seen by someone with an account and a confirmed email | Admin panel |
 |---|---|
-| `AGENTS.md` | Contexto do projeto e regras de negócio que não podem ser enfraquecidas, lidos por qualquer agente |
-| `.claude/skills/nova-historia` | Conversa curta com o dono, rascunho e só então cria a issue com subtarefas |
-| `.claude/skills/implementar-historia` | Implementa uma história até o PR: subtarefa por subagente, revisão, definição de pronto; nunca faz merge |
-| `.claude/agents/` | `implementador` (testes primeiro), `revisor` (só lê, devolve aprovado ou achados) e `executor` (roda comandos e devolve a evidência) |
-| `.claude/hooks/` | Guarda-corpos determinísticos (por exemplo, impedem editar migration aplicada), com testes em `testar-hooks.sh` |
-| `docs/superpowers/specs` e `plans` | Decisão escrita antes do código |
-| `docs/regras/` | Contrato de cada regra de negócio, mantido junto com o código |
-| `.github/workflows/ci.yml` | Backend com Postgres, frontend, validador de issues, testes dos hooks e gitleaks |
+| ![Listing detail with the contact unlocked and a summary of who is selling](docs/img/detalhe-contato.png) | ![Admin overview with pending items and numbers](docs/img/admin.png) |
 
-O produto é construído **com** IA; o único recurso voltado a assistentes de IA no produto é o `/llms.txt`.
+Without an account, the same listing does not show the contact: the rule runs in the backend.
 
-## Rodar localmente
+## Quick start (2 minutes)
 
-Pré-requisito: Docker. Um comando sobe tudo e popula os dados de exemplo:
+Requirement: Docker.
 
 ```bash
 make up
 ```
 
-Abra http://localhost:5173 e entre com `morador@cecap.dev` / `senha12345`.
+Open http://localhost:5173 and sign in with `morador@cecap.dev` / `senha12345`. The command starts Postgres, MinIO (S3), Mailpit (emails), the API and the frontend, and loads sample data.
 
-| Comando | O que faz |
+| Account (password `senha12345`) | What to look at |
 |---|---|
-| `make up` | Infra + API + frontend no Docker e seed dos dados de exemplo |
-| `make dev` | Infra no Docker + API e frontend locais com hot reload (requer Go e Node) |
-| `make seed` | Recria dados de exemplo que estiverem faltando, sem duplicar nada |
-| `make down` / `make reset` | Para os containers / apaga também os dados |
-| `make test` | Testes do backend e do frontend |
+| `morador@cecap.dev` | Parque Cecap: sees the "Só do meu bairro" (neighborhood only) contact on that neighborhood's listings |
+| `vizinho@cecap.dev` | Vila Barros: another neighborhood, does not see that contact |
+| `admin@cecap.dev` | Admin panel: reports, listings, users, neighborhoods, highlights and history |
+| `cunha@cecap.dev` | Cunha, a town with a single postal code: the whole city is the neighborhood |
 
-**Atualizando de uma versão antiga (com verificação por boleto, ou com a regra Cecap/satélite):** recrie o banco local com `make reset && make up`. O seed é idempotente por e-mail e título, então não reescreve os dados de exemplo antigos. Se preferir manter o volume, remova só os boletos do bucket local:
+Emails the app sends (confirmation, password recovery) show up at http://localhost:8025.
 
-```bash
-docker compose run --rm --entrypoint sh minio-init -c "mc alias set local http://minio:9000 cecap cecap12345 && mc rm --recursive --force local/cecap-uploads/verifications/"
+## What the product does
+
+- **Feed by scope:** only my neighborhood, my neighborhood and its neighbors, or everyone. Borders between neighborhoods are data, never inferred by code.
+- **Protected contact:** without an account, nobody sees a phone number or WhatsApp. The rule runs in the backend; the frontend only reflects it.
+- **Publishing with photos:** the server parses the image and stores it without metadata (EXIF and GPS are dropped); fake images are refused. The owner adjusts the framing on the device.
+- **Moderation:** reports go to an admin queue, accounts can be suspended, duplicate neighborhoods can be merged, and every action records a reason.
+- **Sponsored highlights:** events and promos approved by an admin, shown in a home carousel, always labeled "Patrocinado" (sponsored).
+- **Sharing:** links with a preview (Open Graph), `sitemap.xml` and `llms.txt` for AI assistants.
+- **Installable PWA**, with terms of use, a privacy policy and self-service account deletion.
+
+## Architecture
+
+```mermaid
+flowchart LR
+  U[Browser / PWA] -->|HTTPS, JWT| API
+  subgraph Go backend
+    API[Gin handlers<br/>thin] --> S[Services<br/>business rules]
+    S -->|interfaces in ports.go| R[(Repository<br/>PostgreSQL)]
+    S --> ST[Storage<br/>S3 / MinIO]
+    S --> M[Email<br/>SMTP]
+    S --> A[Address<br/>ViaCEP]
+  end
 ```
 
-Contas criadas pelo seed (senha `senha12345`):
+- **Backend:** Go (Gin) + PostgreSQL. Services depend on interfaces declared by whoever consumes them (`internal/service/ports.go`); the implementations (Postgres, S3, SMTP, ViaCEP) and an in-memory `memstore` for tests live outside the services. Handlers only translate HTTP.
+- **Frontend:** React 19, Vite and Tailwind; session in Zustand; tests with Vitest and MSW.
+- **Data:** 30 numbered SQL migrations, applied when the API starts. An applied migration is never edited: the next one is added.
+- **Numbers:** about 15 thousand lines of Go and 11 thousand of TypeScript (without tests), around 800 backend test functions and 1,145 frontend tests.
 
-| Conta | Bairro | Para testar |
-|---|---|---|
-| `admin@cecap.dev` | Parque Cecap | painel admin |
-| `morador@cecap.dev` | Parque Cecap | vê o contato "Só do meu bairro" dos anúncios do Parque Cecap |
-| `vizinho@cecap.dev` | Vila Barros | outro bairro: não vê o contato "Só do meu bairro" do Parque Cecap |
-| `miriam@cecap.dev` | Vila Miriam | mais um bairro, com um anúncio |
-| `cunha@cecap.dev` | Cunha (cidade toda) | cidade com CEP único: a cidade inteira é o bairro |
+## Engineering decisions
 
-Todas publicam. Também são criados 10 anúncios, nas duas visibilidades de contato, em todas as categorias e estados.
-
-Portas ocupadas? Copie `.env.example` para `.env` e troque só as que conflitam (por exemplo, `MAILPIT_UI_PORT=8026`).
-
-O passo a passo completo está em [docs/testing/GUIA-DE-TESTES.md](docs/testing/GUIA-DE-TESTES.md): contas, endpoints, collection do Postman, consultas no banco e problemas comuns.
-
-### Serviços locais
-
-| Serviço | Endereço |
+| Decision | Why |
 |---|---|
-| App | http://localhost:5173 |
-| API | http://localhost:8080 |
-| Console do MinIO | http://localhost:9001 (cecap / cecap12345) |
-| Mailpit (e-mails enviados) | http://localhost:8025 |
+| The neighborhood comes from the CEP through ViaCEP, never from text the browser sends | A client cannot claim to live in a neighborhood. A CEP with no neighborhood becomes "whole city". |
+| Contact visibility and email confirmation are read from the database on every request, not from the token | Suspending, demoting or confirming takes effect on the next call, without waiting for a token to expire. |
+| Contact redaction (`redactContact`) lives only in the backend | Moving that check to the frontend would expose the data. The listing feed never carries a phone number; only the detail does, with a per-account limit. |
+| An admin action and its `admin_actions` row share one transaction | There is no action without a trail. No route deletes or edits that history. |
+| Attempt limits per IP, email and user, without revealing whether an account exists | Prevents account enumeration. All of them are described in [docs/regras/limites-de-tentativas.md](docs/regras/limites-de-tentativas.md). |
+| Neighborhood borders stored as data (`neighborhood_borders`) | No rule infers adjacency from names or CEPs; admins edit it in the panel. |
+| Account deletion keeps the admin history without identifying the person | Balances auditing and LGPD: the label becomes "Conta apagada" (deleted account). |
 
-## Testes
+Each business rule has its contract in [docs/regras/](docs/regras/) (routes, fields, error codes) and changes together with the code.
 
-Backend (sem `TEST_DATABASE_URL`, os testes de repository são pulados):
+## How it was built, with AI
+
+The product is built **with** AI, and what keeps that reliable is versioned here. The only AI-facing feature in the product itself is `/llms.txt`.
+
+| Where | What it shows |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Project context and business rules that must not be weakened, read by any agent |
+| [`.claude/skills/nova-historia`](.claude/skills/nova-historia/SKILL.md) | A short conversation with the owner, a draft, and only then creates the story (an issue with subtasks) |
+| [`.claude/skills/implementar-historia`](.claude/skills/implementar-historia/SKILL.md) | Implements a story through to the PR: one subagent per subtask, review, definition of done; never merges |
+| [`.claude/agents/`](.claude/agents/) | `implementador` (tests first), `revisor` (read-only, returns approved or findings), `executor` (runs commands and returns only the evidence) |
+| [`.claude/hooks/`](.claude/hooks/) | Deterministic guardrails, for example blocking edits to an applied migration, tested by `testar-hooks.sh` |
+| [`docs/superpowers/`](docs/superpowers/) | Specs and plans written before the code |
+
+The AI writes; the rules, tests, hooks and review are what hold the result up.
+
+## Quality
+
+CI (`.github/workflows/ci.yml`) runs on every PR and every push to `main`: `gofmt`, `go vet`, backend tests against Postgres (repository tests may not be skipped), frontend tests, lint and build, the issue validator, the hooks tests and `gitleaks` over the whole history.
+
+Locally:
+
+```bash
+make test    # backend against Postgres + frontend
+```
+
+To run only one part:
 
 ```bash
 docker compose up -d postgres
-cd backend
-export TEST_DATABASE_URL="postgres://cecap:cecap@localhost:5432/cecap_test?sslmode=disable"
-go test ./...
-```
-
-Frontend:
-
-```bash
+cd backend && TEST_DATABASE_URL="postgres://cecap:cecap@localhost:5432/cecap_test?sslmode=disable" go test ./...
 cd frontend && npm test -- --run
 ```
 
-## Bairros: quem pode o quê
+Without `TEST_DATABASE_URL`, repository tests are skipped, so a green run without it proves less.
 
-O bairro é identificado pelo CEP do cadastro (o backend consulta o ViaCEP); bairro que ainda não existe é criado na hora, e CEP sem bairro (cidade com CEP único) faz da cidade inteira o bairro, como "Cunha (cidade toda)". Nenhum bairro tem mais direitos que outro: qualquer pessoa com cadastro completo (nome, e-mail confirmado, telefone ou WhatsApp) publica. Quem anuncia escolhe quem vê o contato (padrão: "Só do meu bairro"); o anúncio inteiro é sempre público.
+## Status and limits
 
-| Quem está olhando | Publicar anúncio | Contato "Todos" | Contato "Só do meu bairro" |
-|---|---|---|---|
-| Visitante sem conta | não | não | não |
-| Logado, e-mail ainda não confirmado | não | não | não |
-| Logado e confirmado, de outro bairro | sim | sim | não |
-| Logado e confirmado, do bairro do anúncio | sim | sim | sim |
+- There is no public instance. The deploy guides in [docs/deploy/](docs/deploy/) describe the path to AWS (VPC, RDS, S3), designed for a single API instance (attempt limits and the expiry job are in memory).
+- Highlights: request, approval, public page and carousel are done; metrics and reporting a highlight come later.
+- No payments: the goal is to bring neighbors together, not to intermediate sales.
 
-O dono sempre vê o próprio contato. Quem não pode publicar não vê "+ Anunciar" e a API responde 403 dizendo o que falta. Detalhes, CEPs de referência e o roteiro de teste por bairro estão no [guia de testes](docs/testing/GUIA-DE-TESTES.md#4-contas-para-logar).
+## More documentation
 
-## Tornar alguém admin
-
-```sql
-UPDATE users SET is_admin = true WHERE email = '...';
-```
-
-A API passa a aceitar as rotas de admin no próximo refresh de token (até 15 min), mas o painel Admin só aparece depois que a pessoa sair e entrar de novo (o app lê `is_admin` salvo no login).
-
-```bash
-docker compose exec postgres psql -U cecap -d cecap -c "UPDATE users SET is_admin = true WHERE email = 'fulano@exemplo.com'"
-```
-
-## Deploy (Railway ou Render)
-
-**Backend** — pelo `backend/Dockerfile` (as migrations já vão embutidas no binário). Configure as variáveis de `backend/.env.example` apontando para:
-
-- um Postgres gerenciado (`DATABASE_URL`);
-- um bucket S3 (ou compatível, como R2/B2: `S3_ENDPOINT` e `S3_PUBLIC_URL`) com leitura pública nos prefixos `listings/` (fotos dos anúncios) e `highlights/` (banner e fotos dos destaques);
-- um SMTP real (`SMTP_*`, `FROM_EMAIL`);
-- `GIN_MODE=release`, um `JWT_SECRET` aleatório com 32+ caracteres e `APP_URL` com a URL pública do frontend.
-
-Build local da imagem (use a mesma versão do `go` do `go.mod`):
-
-```bash
-cd backend && docker build --build-arg GO_VERSION=$(go mod edit -json | sed -nE 's/.*"Go": "([0-9]+\.[0-9]+).*/\1/p') -t cecap-api .
-# Linux:
-docker run --rm --network host --env-file .env cecap-api
-# macOS: use -p 8080:8080 e, no .env, troque localhost por host.docker.internal (DATABASE_URL, S3_ENDPOINT, SMTP_HOST)
-curl -s localhost:8080/health   # ok
-```
-
-O `--env-file` do Docker não aceita comentários na mesma linha da variável; por isso o `.env.example` mantém os comentários em linhas separadas.
-
-**Frontend** — site estático: `npm run build` e publicar `dist/`, com `VITE_API_URL=https://<api>` definida no build e rewrite de todas as rotas para `/index.html`.
-
-## Roteiro E2E manual
-
-Uma passada completa antes de divulgar. O roteiro por bairro, conta a conta, está na seção 5.1 do [guia de testes](docs/testing/GUIA-DE-TESTES.md).
-
-| # | Fluxo | Passos | Esperado |
-|---|---|---|---|
-| 1 | Navegar sem login | abrir a home anônimo | feed com anúncios ativos, mais novos primeiro, com o bairro de cada anunciante |
-| 2 | Contato sem conta | abrir anúncios anônimo | nenhum contato aparece; "Entre ou crie uma conta para ver o contato" |
-| 3 | Cadastro + CEP | `/register` com `07190-050` | endereço preenchido ("Parque Cecap"); conta criada, sem "+ Anunciar" até confirmar o e-mail |
-| 4 | Cadastro em bairro novo | `/register` com `07120-000` (Jardim Pinhal), confirmar o e-mail | conta criada; depois de confirmar, "+ Anunciar" aparece e o anúncio sai com "Jardim Pinhal" |
-| 5 | Anunciar de outro bairro | `vizinho@cecap.dev` cria anúncio com 3 fotos | aparece no feed com "Vila Barros"; contato "Só do meu bairro" por padrão |
-| 6 | Contato "Só do meu bairro" | abrir o "Sofá 3 lugares" como `vizinho@` e como `morador@` | oculto para o vizinho ("Contato disponível só para moradores de Parque Cecap"); visível para o morador |
-| 7 | Moderação | admin remove anúncio com motivo | some do feed; dono recebe e-mail |
-| 8 | Expiração | forçar `expires_at` (abaixo) | aviso 3 dias antes (uma vez); depois "Expirado"; "Renovar" reativa por 30 dias |
-| 9 | Sessão longa | esperar 15+ min com a aba aberta e navegar | continua logado (refresh) |
-| 10 | Instalar | "Adicionar à tela inicial" no celular | abre em tela cheia com ícone |
-
-Forçar expiração (o job roda na subida do backend e de hora em hora, então reinicie a API depois de cada comando):
-
-```bash
-# aviso "expira em 3 dias"
-docker compose exec postgres psql -U cecap -d cecap -c \
-  "UPDATE listings SET expires_at = NOW() + interval '2 days' WHERE title = 'Sofá 3 lugares'"
-# expirar de fato
-docker compose exec postgres psql -U cecap -d cecap -c \
-  "UPDATE listings SET expires_at = NOW() - interval '1 hour' WHERE title = 'Sofá 3 lugares'"
-```
+- [docs/lgpd/](docs/lgpd/): record of processing operations, legitimate interest and incident plan.
+- [docs/design-system.md](docs/design-system.md) and [docs/ux-ui/](docs/ux-ui/): visual decisions.

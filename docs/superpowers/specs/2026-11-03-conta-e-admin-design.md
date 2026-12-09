@@ -1,267 +1,267 @@
-# Minha conta e painel do admin — Design
+# My account and the admin panel — Design
 
-**Data:** 2026-11-03
-**Status:** aprovada
-**Relação com outras specs:** complementa `2026-11-02-abertura-de-bairros-design.md`, que continua valendo. Revoga dois não-objetivos dela: "editar perfil ou trocar de bairro" (3) e "painel admin para bairros ou fronteiras" (4). Substitui o item "Editar perfil e corrigir o bairro" do Roadmap.
+**Date:** 2026-11-03
+**Status:** approved
+**Relation to other specs:** complements `2026-11-02-abertura-de-bairros-design.md`, which remains in force. It revokes two of its non-goals: "editing the profile or changing neighborhood" (3) and "an admin panel for neighborhoods or borders" (4). It replaces the "Editar perfil e corrigir o bairro" item of the Roadmap. Story numbers refer to the original private repository.
 
 ---
 
-## Intenção
+## Intent
 
-Hoje o usuário não tem uma tela de conta. Ele só consegue gerenciar os próprios anúncios, e só pausando, vendendo, renovando ou apagando. O admin tem uma única ação: remover um anúncio ativo, com motivo. Todo o resto é feito por SQL: promover alguém a admin, corrigir um bairro, cadastrar fronteira e saber quantas pessoas usam o app.
+Today the user has no account screen. They can only manage their own listings, and only by pausing, selling, renewing or deleting. The admin has a single action: removing an active listing, with a reason. Everything else is done through SQL: promoting someone to admin, fixing a neighborhood, registering a border and knowing how many people use the app.
 
-Antes de o app ir para o ar, as duas pontas precisam de controle próprio:
+Before the app goes live, both ends need control of their own:
 
-- **O usuário** cuida dos próprios dados e anúncios sem precisar pedir nada a ninguém, inclusive para sair do app de vez.
-- **O admin** modera o app pelo próprio app: vê tudo o que foi publicado, recebe denúncias, suspende quem abusa e mantém os bairros em ordem. Tudo o que ele faz fica registrado.
+- **The user** takes care of their own data and listings without having to ask anyone, including leaving the app for good.
+- **The admin** moderates the app through the app itself: sees everything that was published, receives reports, suspends those who abuse and keeps the neighborhoods in order. Everything they do is recorded.
 
-## Objetivos
+## Goals
 
-1. Uma página **Minha conta** em que o usuário vê e edita o perfil, troca o CEP (e com ele o bairro), troca o e-mail e a senha e apaga a conta.
-2. O dono de um anúncio consegue **editá-lo** (texto, preço, contato e fotos) sem apagar e criar de novo.
-3. Qualquer usuário com e-mail confirmado consegue **denunciar** um anúncio.
-4. Um **painel do admin** com visão geral, anúncios em qualquer status, usuários, denúncias, bairros e o histórico de ações.
-5. O admin consegue **suspender** e reativar contas e **promover** ou rebaixar admins, sem SQL.
-6. **Toda ação do admin fica registrada**: quem fez, quando, sobre o quê e por quê.
+1. A **Minha conta** (my account) page where the user sees and edits the profile, changes the CEP (and with it the neighborhood), changes the email and the password and deletes the account.
+2. The owner of a listing can **edit it** (text, price, contact and photos) without deleting and creating it again.
+3. Any user with a confirmed email can **report** a listing.
+4. An **admin panel** with an overview, listings in any status, users, reports, neighborhoods and the action history.
+5. The admin can **suspend** and reactivate accounts and **promote** or demote admins, without SQL.
+6. **Every admin action is recorded**: who did it, when, on what and why.
 
-## Não-objetivos (agora)
+## Non-goals (for now)
 
-1. Papéis intermediários (moderador, suporte). Só existem usuário e admin.
-2. Entrar como outro usuário ("impersonar").
-3. Preferências de notificação e e-mails de marketing.
-4. Exportar os próprios dados (LGPD, portabilidade). Continua no item "LGPD" do Roadmap. Apagar a conta entra aqui.
-5. Chat ou mensagens entre admin e usuário. O contato do admin com o usuário é sempre por e-mail.
-6. Ocultar anúncios automaticamente por número de denúncias.
-7. Reordenar fotos.
-8. Painel de métricas com gráficos e séries no tempo. A visão geral mostra só números atuais.
+1. Intermediate roles (moderator, support). Only user and admin exist.
+2. Signing in as another user ("impersonating").
+3. Notification preferences and marketing emails.
+4. Exporting one's own data (LGPD, portability). It stays in the "LGPD" item of the Roadmap. Deleting the account enters here.
+5. Chat or messages between admin and user. The admin's contact with the user is always by email.
+6. Automatically hiding listings by number of reports.
+7. Reordering photos.
+8. A metrics panel with charts and time series. The overview shows only current numbers.
 
-## Anti-objetivos (seria fracasso mesmo funcionando)
+## Anti-goals (it would be a failure even if it works)
 
-1. O admin passar a ver o telefone ou o WhatsApp de alguém fora da regra de visibilidade do contato.
-2. Trocar de CEP virar um jeito fácil de ver contatos "Só do meu bairro" de outros bairros.
-3. Uma ação do admin que não deixa rastro.
-4. Um admin rebaixado ou um usuário suspenso continuar agindo até o token vencer.
-5. Ficar sem nenhum admin no sistema.
-6. Quem denunciou ser identificado pelo dono do anúncio.
-7. Um erro de digitação ao trocar o e-mail trancar a pessoa fora da própria conta.
+1. The admin coming to see someone's phone or WhatsApp outside the contact visibility rule.
+2. Changing CEP becoming an easy way to see "Só do meu bairro" contacts of other neighborhoods.
+3. An admin action that leaves no trace.
+4. A demoted admin or a suspended user continuing to act until the token expires.
+5. Ending up with no admin in the system.
+6. Whoever reported being identified by the listing owner.
+7. A typo when changing the email locking the person out of their own account.
 
-## Regras: o usuário
+## Rules: the user
 
-### 1. Minha conta (`/account`)
+### 1. My account (`/account`)
 
-1. A página mostra nome, e-mail (e se está confirmado), telefone, WhatsApp, CEP, endereço, bairro (com "(cidade toda)" quando for o caso) e a data de cadastro.
-2. Mostra também se a pessoa **pode anunciar**. Quando não pode, mostra o que falta, com o mesmo texto de `publish_refusal` e um atalho para resolver (por exemplo, "Reenviar confirmação").
-3. O menu ganha "Minha conta", ao lado de "Meus anúncios".
+1. The page shows name, email (and whether it is confirmed), phone, WhatsApp, CEP, address, neighborhood (with "(cidade toda)" when it applies) and the sign-up date.
+2. It also shows whether the person **can post**. When they cannot, it shows what is missing, with the same text as `publish_refusal` and a shortcut to resolve it (for example, "Reenviar confirmação", resend confirmation).
+3. The menu gains "Minha conta", next to "Meus anúncios" (my listings).
 
-### 2. Editar o perfil
+### 2. Editing the profile
 
-1. Campos editáveis direto: **nome**, **telefone**, **WhatsApp** e **complemento**.
-2. As mesmas validações do cadastro. Nome é obrigatório e pelo menos um entre telefone e WhatsApp continua obrigatório.
-3. Rua e número **não** são editados soltos: vêm do CEP, como no cadastro. Para mudar o endereço, a pessoa troca o CEP (item 3).
-4. Mudar telefone ou WhatsApp **não** altera os anúncios já publicados. O contato de cada anúncio é editado no próprio anúncio (item 6).
+1. Directly editable fields: **name**, **phone**, **WhatsApp** and **complement**.
+2. The same validations as sign-up. Name is mandatory and at least one of phone and WhatsApp remains mandatory.
+3. Street and number are **not** edited loose: they come from the CEP, as at sign-up. To change the address, the person changes the CEP (item 3).
+4. Changing phone or WhatsApp does **not** alter the listings already published. Each listing's contact is edited in the listing itself (item 6).
 
-### 3. Trocar o CEP (e o bairro)
+### 3. Changing the CEP (and the neighborhood)
 
-1. A troca passa pelo mesmo caminho do cadastro: consulta ao ViaCEP, criação do bairro se ele não existir e "cidade toda" para CEP sem bairro. As mesmas recusas: CEP inexistente → 400 (`cep`), ViaCEP fora do ar → 503.
-2. Para mudar de **bairro**, a pessoa precisa confirmar a senha atual.
-3. **Intervalo mínimo:** uma troca de bairro a cada **30 dias**. Antes disso, a recusa diz a partir de quando a troca fica liberada. Trocar para outro CEP do **mesmo** bairro não conta e não tem limite. O admin pode corrigir o bairro de alguém a qualquer momento (regra 12.4).
-4. **Os anúncios podem ir junto.** Quando a pessoa tem anúncios e o bairro muda, a tela pergunta, sem opção pré-marcada:
-   1. **"Levar meus N anúncios para Parque Cecap"**: todos os anúncios dela, em qualquer status, passam para o bairro novo;
-   2. **"Deixar meus anúncios em Vila Barros"**: eles continuam no bairro antigo.
-   
-   A tela avisa que levar os anúncios **muda quem os vê**. Eles passam a aparecer em "Meu bairro" e "Bairros vizinhos" do bairro novo e saem dos do antigo. Nos anúncios "Só do meu bairro", o contato passa a ser visto pelos moradores do bairro novo e deixa de ser visto pelos do antigo.
-5. Quem deixou os anúncios no bairro antigo pode levar **cada um** depois, ao editá-lo (regra 6.6). Renovar e reativar, sozinhos, não mudam o bairro do anúncio.
-6. O feed por alcance e a regra do contato passam a usar o bairro novo logo na requisição seguinte, porque os dois já leem o bairro do banco.
+1. The change goes through the same path as sign-up: a ViaCEP lookup, creating the neighborhood if it does not exist and "whole city" for a CEP with no neighborhood. The same refusals: nonexistent CEP → 400 (`cep`), ViaCEP down → 503.
+2. To change **neighborhood**, the person must confirm the current password.
+3. **Minimum interval:** one neighborhood change every **30 days**. Before that, the refusal says from when the change is allowed. Changing to another CEP in the **same** neighborhood does not count and has no limit. The admin can correct someone's neighborhood at any time (rule 12.3.3).
+4. **The listings can go along.** When the person has listings and the neighborhood changes, the screen asks, with no pre-checked option:
+   1. **"Levar meus N anúncios para Parque Cecap"** (take my N listings to Parque Cecap): all their listings, in any status, move to the new neighborhood;
+   2. **"Deixar meus anúncios em Vila Barros"** (leave my listings in Vila Barros): they stay in the old neighborhood.
 
-### 4. Trocar o e-mail
+   The screen warns that taking the listings along **changes who sees them**. They start to appear in "Meu bairro" and "Bairros vizinhos" of the new neighborhood and leave those of the old one. On "Só do meu bairro" listings, the contact starts to be seen by residents of the new neighborhood and stops being seen by those of the old one.
+5. Someone who left the listings in the old neighborhood can take **each one** later, when editing it (rule 6.6). Renewing and reactivating, on their own, do not change the listing's neighborhood.
+6. The scoped feed and the contact rule start to use the new neighborhood in the very next request, because both already read the neighborhood from the database.
 
-1. A pessoa informa o e-mail novo e a senha atual.
-2. O e-mail novo fica **pendente**. Um link de confirmação (24 h, uso único, só o hash guardado, como os outros links) vai para o endereço novo, e um aviso sem link vai para o endereço antigo.
-3. Enquanto o e-mail novo não for confirmado, **nada muda**: o login, a confirmação e os e-mails continuam no endereço antigo.
-4. Ao confirmar, o e-mail novo passa a valer e já fica confirmado. Um e-mail novo que já pertence a outra conta é recusado (409 `email`), tanto ao pedir a troca quanto ao confirmar.
-5. Um novo pedido de troca invalida o pedido pendente anterior.
+### 4. Changing the email
 
-### 5. Trocar a senha (logado)
+1. The person gives the new email and the current password.
+2. The new email stays **pending**. A confirmation link (24 h, single use, only the hash stored, like the other links) goes to the new address, and a notice with no link goes to the old address.
+3. While the new email is not confirmed, **nothing changes**: login, confirmation and emails stay on the old address.
+4. On confirming, the new email takes effect and is already confirmed. A new email that already belongs to another account is refused (409 `email`), both when requesting the change and when confirming.
+5. A new change request invalidates the previous pending one.
 
-1. A pessoa informa a senha atual e a nova, com as mesmas regras de tamanho da redefinição.
-2. A troca encerra as **outras** sessões, pelo mesmo mecanismo de `password_changed_at` que a redefinição já usa. A sessão atual recebe tokens novos e continua.
+### 5. Changing the password (signed in)
 
-### 6. Editar um anúncio
+1. The person gives the current and the new password, with the same length rules as the reset.
+2. The change ends the **other** sessions, through the same `password_changed_at` mechanism that the reset already uses. The current session receives new tokens and continues.
 
-1. O dono edita título, descrição, preço, categoria, telefone e WhatsApp de contato e visibilidade do contato. As validações são as da criação, como preço obrigatório em `sale` e oculto em `giveaway`.
-2. O dono também pode **remover uma foto** específica. Adicionar fotos continua como hoje, até 6.
-3. Editar segue a mesma regra de publicar: exige cadastro completo (403 com `publish_refusal`). Remover foto não exige, como pausar ou apagar.
-4. Editar **não** muda o status nem a data de expiração.
-5. Um anúncio vendido ou expirado também pode ser editado, por exemplo antes de reativar.
-6. **Mudar o bairro do anúncio:** quando o bairro do anúncio é diferente do bairro atual do dono, a edição mostra a opção "Mover para meu bairro atual (Parque Cecap)", com o mesmo aviso de mudança de público da regra 3.4. O único destino possível é o bairro atual do dono. O bairro nunca vem escolhido pelo navegador: a API só recebe o pedido "mover para o meu bairro" e lê o bairro do banco.
+### 6. Editing a listing
 
-### 7. Apagar a conta
+1. The owner edits title, description, price, category, contact phone and WhatsApp and the contact visibility. The validations are those of creation, like a mandatory price in `sale` and hidden in `giveaway`.
+2. The owner can also **remove a specific photo**. Adding photos stays as today, up to 6.
+3. Editing follows the same rule as publishing: it requires a complete sign-up (403 with `publish_refusal`). Removing a photo does not, like pausing or deleting.
+4. Editing does **not** change the status nor the expiry date.
+5. A sold or expired listing can also be edited, for example before reactivating.
+6. **Changing the listing's neighborhood:** when the listing's neighborhood differs from the owner's current neighborhood, the edit shows the option "Mover para meu bairro atual (Parque Cecap)" (move to my current neighborhood), with the same audience-change warning as rule 3.4. The only possible destination is the owner's current neighborhood. The neighborhood never comes chosen by the browser: the API only receives the request "move to my neighborhood" and reads the neighborhood from the database.
 
-1. A pessoa confirma com a senha atual e digita "APAGAR" (ou algo equivalente) para evitar um clique acidental.
-2. O que é apagado: o usuário, todos os anúncios dele (com as fotos no armazenamento), os links pendentes e as denúncias que ele fez.
-3. O histórico do admin **fica**, mas sem o vínculo com a pessoa: o registro guarda um retrato do que era necessário (título do anúncio e motivo) e o vínculo com o usuário vira nulo.
-4. Um último e-mail confirma que a conta foi apagada.
-5. Conta suspensa também pode ser apagada. Depois disso, o mesmo e-mail pode criar uma conta nova. Esse risco é aceito (decisão 12 abaixo).
-6. Se for o **último admin**, a exclusão é recusada (regra 13.2).
+### 7. Deleting the account
 
-### 8. Denunciar um anúncio
+1. The person confirms with the current password and types "APAGAR" (or something equivalent) to avoid an accidental click.
+2. What is deleted: the user, all their listings (with the photos in storage), the pending links and the reports they made.
+3. The admin history **stays**, but without the link to the person: the record keeps a snapshot of what was necessary (listing title and reason) and the link to the user becomes null.
+4. A last email confirms that the account was deleted.
+5. A suspended account can also be deleted. After that, the same email can create a new account. This risk is accepted (decision 12 below).
+6. If it is the **last admin**, the deletion is refused (rule 13.2).
 
-1. Quem pode: um usuário logado, com e-mail confirmado, que não seja o dono do anúncio.
-2. Motivos fixos: **Golpe ou fraude**, **Item proibido**, **Conteúdo ofensivo**, **Repetido ou spam**, **Outro**. Um texto opcional de até 500 caracteres; em "Outro", o texto é obrigatório.
-3. Uma denúncia **aberta** por pessoa por anúncio. Repetir devolve uma mensagem amigável, sem duplicar.
-4. Quem denunciou recebe "Obrigado, vamos analisar" e não recebe mais nada depois.
-5. O dono do anúncio **não é avisado** de que foi denunciado. Ele só fica sabendo se o admin agir (remoção, com e-mail, como hoje).
-6. A denúncia não esconde o anúncio. Só o admin decide.
+### 8. Reporting a listing
 
-## Regras: o admin
+1. Who can: a signed-in user, with a confirmed email, who is not the listing's owner.
+2. Fixed reasons: **Golpe ou fraude** (scam or fraud), **Item proibido** (prohibited item), **Conteúdo ofensivo** (offensive content), **Repetido ou spam** (repeated or spam), **Outro** (other). An optional text of up to 500 characters; for "Outro", the text is mandatory.
+3. One **open** report per person per listing. Repeating returns a friendly message, with no duplicate.
+4. Whoever reported receives "Obrigado, vamos analisar" (thanks, we will review) and receives nothing more afterward.
+5. The listing's owner is **not told** that they were reported. They only find out if the admin acts (removal, with an email, as today).
+6. The report does not hide the listing. Only the admin decides.
 
-### 9. Quem é admin
+## Rules: the admin
 
-1. Ser admin é o campo `is_admin` do usuário. O admin continua tendo um bairro e usa o app como qualquer pessoa.
-2. **A permissão de admin é lida do banco a cada requisição em `/admin`**, e não só do token, como já é feito com a confirmação de e-mail. Rebaixar alguém vale na hora (anti-objetivo 4).
-3. O primeiro admin continua sendo criado pelo seed ou por SQL. Os seguintes, pelo painel.
+### 9. Who is an admin
 
-### 10. Painel (`/admin`)
+1. Being an admin is the user's `is_admin` field. The admin still has a neighborhood and uses the app like anyone.
+2. **The admin permission is read from the database on every request to `/admin`**, not only from the token, as is already done with email confirmation. Demoting someone applies at once (anti-goal 4).
+3. The first admin is still created by the seed or by SQL. The following ones, through the panel.
 
-Abas: **Visão geral**, **Denúncias**, **Anúncios**, **Usuários**, **Bairros** e **Histórico**. O item "Admin" do menu mostra quantas denúncias estão abertas.
+### 10. Panel (`/admin`)
 
-### 11. Visão geral
+Tabs: **Visão geral** (overview), **Denúncias** (reports), **Anúncios** (listings), **Usuários** (users), **Bairros** (neighborhoods) and **Histórico** (history). The "Admin" menu item shows how many reports are open.
 
-Só números atuais: usuários (total, com e-mail confirmado, suspensos), anúncios por status, denúncias abertas, bairros com pelo menos um anúncio ativo, e cadastros e anúncios novos nos últimos 7 dias.
+### 11. Overview
 
-### 12. Usuários
+Only current numbers: users (total, with a confirmed email, suspended), listings by status, open reports, neighborhoods with at least one active listing, and new sign-ups and listings in the last 7 days.
 
-1. Lista com busca por nome ou e-mail e filtros por bairro e situação (ativo, e-mail não confirmado, suspenso, admin).
-2. O admin vê: nome, e-mail, se está confirmado, bairro, CEP, data de cadastro, número de anúncios por status, denúncias feitas e recebidas e suspensões anteriores. **Não vê telefone nem WhatsApp** (anti-objetivo 1).
-3. Ações:
-   1. **Suspender**, com motivo obrigatório. A pessoa recebe um e-mail com o motivo.
-   2. **Reativar.** A pessoa recebe um e-mail.
-   3. **Corrigir o bairro**, informando um CEP. Passa pelo mesmo caminho do item 3, sem o intervalo de 30 dias e sem a senha. Os anúncios **não** mudam de bairro nessa correção: quem decide é o dono, depois, pela regra 6.6.
-   4. **Reenviar a confirmação de e-mail.**
-   5. **Promover a admin** e **rebaixar** (regra 13).
-4. O admin **não** edita nome, e-mail, telefone ou senha de ninguém, e **não** apaga contas. Apagar é direito do próprio usuário. Contra abuso, o admin suspende.
+### 12. Users
 
-### 13. Suspensão e promoção
+1. A list with search by name or email and filters by neighborhood and situation (active, email not confirmed, suspended, admin).
+2. The admin sees: name, email, whether it is confirmed, neighborhood, CEP, sign-up date, number of listings by status, reports made and received and earlier suspensions. **They do not see phone nor WhatsApp** (anti-goal 1).
+3. Actions:
+   1. **Suspend**, with a mandatory reason. The person receives an email with the reason.
+   2. **Reactivate.** The person receives an email.
+   3. **Correct the neighborhood**, by giving a CEP. It goes through the same path as item 3, without the 30-day interval and without the password. The listings do **not** change neighborhood in this correction: the owner decides, later, by rule 6.6.
+   4. **Resend the email confirmation.**
+   5. **Promote to admin** and **demote** (rule 13).
+4. The admin does **not** edit anyone's name, email, phone or password, and does **not** delete accounts. Deleting is the user's own right. Against abuse, the admin suspends.
 
-1. Conta **suspensa**:
-   1. não entra (login recusado com mensagem própria, sem revelar mais do que "Conta suspensa. Fale com o suporte pelo e-mail X");
-   2. não renova o token, e o token de acesso que já existe é recusado na requisição seguinte (anti-objetivo 4);
-   3. tem **todos os anúncios ocultos**: somem do feed e o detalhe devolve 404. Eles não são apagados nem mudam de status;
-   4. ao ser reativada, os anúncios voltam como estavam. O job de expiração continua correndo durante a suspensão.
-2. **Sempre existe ao menos um admin.** Rebaixar ou apagar o último é recusado.
-3. Um admin não suspende nem rebaixa a si mesmo. Para suspender outro admin, primeiro é preciso rebaixá-lo.
+### 13. Suspension and promotion
 
-### 14. Anúncios
+1. A **suspended** account:
+   1. cannot sign in (login refused with its own message, revealing no more than "Conta suspensa. Fale com o suporte pelo e-mail X" (account suspended; talk to support at email X));
+   2. does not renew the token, and the access token that already exists is refused on the next request (anti-goal 4);
+   3. has **all listings hidden**: they disappear from the feed and the detail returns 404. They are not deleted nor change status;
+   4. when reactivated, the listings come back as they were. The expiry job keeps running during the suspension.
+2. **There is always at least one admin.** Demoting or deleting the last one is refused.
+3. An admin does not suspend nor demote themselves. To suspend another admin, they must first be demoted.
 
-1. Uma rota própria do admin, **não** o feed público. Mostra anúncios em **qualquer status**, com busca por título e filtros por status, categoria, bairro e dono.
-2. O admin vê o anúncio inteiro, inclusive o dono (nome e e-mail). O telefone e o WhatsApp de contato seguem a regra de visibilidade, como para qualquer pessoa (anti-objetivo 1).
-3. Ação: **remover**, com motivo obrigatório e e-mail ao dono (comportamento de hoje), agora com registro no histórico. A remoção resolve as denúncias abertas daquele anúncio.
-4. O admin **não edita** anúncios de outras pessoas.
+### 14. Listings
 
-### 15. Denúncias
+1. A route of the admin's own, **not** the public feed. It shows listings in **any status**, with search by title and filters by status, category, neighborhood and owner.
+2. The admin sees the whole listing, including the owner (name and email). The contact phone and WhatsApp follow the visibility rule, as for anyone (anti-goal 1).
+3. Action: **remove**, with a mandatory reason and an email to the owner (today's behavior), now with a record in the history. The removal resolves the open reports of that listing.
+4. The admin does **not edit** other people's listings.
 
-1. A fila mostra as denúncias **abertas agrupadas por anúncio**, com a contagem e os motivos. Os anúncios com mais denúncias vêm primeiro e, no empate, os de denúncia mais antiga.
-2. Para cada anúncio, o admin:
-   1. **remove o anúncio** (regra 14.3), o que resolve todas as denúncias dele como "procedente";
-   2. ou **arquiva** as denúncias como "improcedente", com uma nota opcional;
-   3. e pode abrir o dono na aba Usuários para suspender.
-3. O admin vê quem denunciou, para identificar quem denuncia demais ou de má-fé.
-4. Denúncias resolvidas ficam consultáveis, com filtro.
+### 15. Reports
 
-### 16. Bairros e fronteiras
+1. The queue shows the **open reports grouped by listing**, with the count and the reasons. The listings with the most reports come first and, on a tie, those with the oldest report.
+2. For each listing, the admin:
+   1. **removes the listing** (rule 14.3), which resolves all its reports as "procedente" (upheld);
+   2. or **archives** the reports as "improcedente" (dismissed), with an optional note;
+   3. and can open the owner in the Users tab to suspend.
+3. The admin sees who reported, to identify those who report too much or in bad faith.
+4. Resolved reports stay searchable, with a filter.
 
-1. Lista dos bairros com nome, cidade, UF, tipo ("cidade toda"), número de usuários, de anúncios ativos e de fronteiras.
-2. **Fronteiras:** o admin adiciona e remove pares, valendo as regras de hoje (um par guardado uma vez, nos dois sentidos, sem transitividade, sem par de um bairro com ele mesmo).
-3. **Juntar bairros duplicados** (por exemplo "Jd. Cecap" com "Parque Cecap"): o admin escolhe o que fica e o que sai. Usuários e anúncios do que sai passam para o que fica, as fronteiras do que sai são somadas às do que fica (descartando pares repetidos e o par entre os dois) e o que sai é apagado. Tudo numa transação só, e o admin confirma vendo os números antes.
-4. O admin **não** cria bairros à mão nem renomeia bairros. Bairros nascem do CEP.
-5. Esta seção muda a regra do `AGENTS.md` que diz que fronteiras "never by the app". A regra passa a ser: fronteiras são dados, gravados por migration, script ou pelo painel do admin, **nunca** deduzidos por código. O script futuro do dono continua possível, porque grava na mesma tabela.
+### 16. Neighborhoods and borders
 
-### 17. Histórico
+1. A list of neighborhoods with name, city, UF, type ("cidade toda"), number of users, of active listings and of borders.
+2. **Borders:** the admin adds and removes pairs, under today's rules (a pair stored once, in both directions, with no transitivity, with no pair of a neighborhood with itself).
+3. **Merging duplicate neighborhoods** (for example "Jd. Cecap" with "Parque Cecap"): the admin chooses the one that stays and the one that goes. Users and listings of the one that goes move to the one that stays, the borders of the one that goes are added to those of the one that stays (discarding repeated pairs and the pair between the two) and the one that goes is deleted. All in a single transaction, and the admin confirms seeing the numbers beforehand.
+4. The admin does **not** create neighborhoods by hand nor rename neighborhoods. Neighborhoods are born from the CEP.
+5. This section changes the `AGENTS.md` rule that says borders are "never by the app". The rule becomes: borders are data, written by a migration, a script or the admin panel, **never** deduced by code. The owner's future script remains possible, because it writes to the same table.
 
-1. Toda ação do admin gera um registro que não pode ser apagado: quem fez, quando, a ação, o alvo (usuário, anúncio, bairro ou denúncia), o motivo ou nota e um retrato mínimo do alvo (título do anúncio, nome do bairro), para continuar legível depois que o alvo sumir.
-2. Ações registradas: remover anúncio, arquivar denúncia, suspender, reativar, corrigir bairro, reenviar confirmação, promover, rebaixar, adicionar ou remover fronteira e juntar bairros.
-3. Aba com filtros por admin, ação e período.
-4. Ações do próprio usuário (editar perfil, trocar CEP) **não** entram nesse histórico.
+### 17. History
 
-## Poder de controle, em resumo
+1. Every admin action generates a record that cannot be deleted: who did it, when, the action, the target (user, listing, neighborhood or report), the reason or note and a minimal snapshot of the target (listing title, neighborhood name), to stay readable after the target is gone.
+2. Recorded actions: remove listing, archive report, suspend, reactivate, correct neighborhood, resend confirmation, promote, demote, add or remove a border and merge neighborhoods.
+3. A tab with filters by admin, action and period.
+4. The user's own actions (editing the profile, changing the CEP) do **not** enter this history.
 
-| | Usuário (sobre si) | Admin (sobre os outros) |
+## Power of control, in summary
+
+| | User (over themselves) | Admin (over others) |
 |---|---|---|
-| Ver dados | Todos os próprios | Nome, e-mail, bairro, CEP, datas, contagens. **Nunca** o telefone ou WhatsApp fora da regra de contato |
-| Editar perfil | Nome, telefone, WhatsApp, complemento | Não |
-| Bairro | Troca pelo CEP, com senha, 1 vez a cada 30 dias, e escolhe se os anúncios vão junto | Corrige pelo CEP, sem limite, com registro; não move anúncios |
-| E-mail e senha | Troca os dois, com a senha atual | Só reenvia a confirmação |
-| Anúncios | Cria, edita, remove fotos, pausa, vende, renova, apaga | Vê em qualquer status. Só remove, com motivo e e-mail ao dono |
-| Conta | Apaga a própria | Suspende e reativa. Não apaga |
-| Denúncias | Denuncia anúncios dos outros | Julga: remove ou arquiva |
-| Papéis | — | Promove e rebaixa admins. Nunca fica sem nenhum |
-| Bairros | — | Fronteiras e junção de duplicados |
-| Rastro | — | Tudo vai para o histórico |
+| See data | All their own | Name, email, neighborhood, CEP, dates, counts. **Never** the phone or WhatsApp outside the contact rule |
+| Edit profile | Name, phone, WhatsApp, complement | No |
+| Neighborhood | Changes by CEP, with password, once every 30 days, and chooses whether the listings go along | Corrects by CEP, with no limit, with a record; does not move listings |
+| Email and password | Changes both, with the current password | Only resends the confirmation |
+| Listings | Creates, edits, removes photos, pauses, sells, renews, deletes | Sees in any status. Only removes, with a reason and an email to the owner |
+| Account | Deletes their own | Suspends and reactivates. Does not delete |
+| Reports | Reports other people's listings | Judges: removes or archives |
+| Roles | — | Promotes and demotes admins. Never ends up with none |
+| Neighborhoods | — | Borders and merging duplicates |
+| Trail | — | Everything goes to the history |
 
-## Dados existentes
+## Existing data
 
-1. Nenhum usuário começa suspenso. Nenhuma denúncia existe.
-2. O histórico começa vazio. Remoções anteriores não são reconstruídas.
-3. A remoção pelo admin continua apagando o anúncio de vez. O histórico guarda o retrato.
+1. No user starts suspended. No report exists.
+2. The history starts empty. Earlier removals are not reconstructed.
+3. Removal by the admin keeps deleting the listing for good. The history keeps the snapshot.
 
-## Seed, documentação e testes
+## Seed, documentation and tests
 
-1. **Seed:** um segundo admin, um usuário suspenso (com anúncio, que não deve aparecer no feed), denúncias abertas (um anúncio com mais de uma) e um par de bairros com grafia duplicada para testar a junção.
-2. **Guia de testes e Postman:** cobrem cada ação deste documento, as recusas (último admin, intervalo de 30 dias, e-mail já em uso, denúncia repetida, denunciar o próprio anúncio, editar sem cadastro completo) e a perda de acesso imediata da conta suspensa e do admin rebaixado.
-3. **`AGENTS.md`:** atualizar a regra das fronteiras (16.5) e a de que o anúncio guarda o bairro da publicação, que passa a valer "até o dono movê-lo para o bairro atual dele" (regras 3.4 e 6.6), descrever a suspensão e a checagem de admin no banco nas "Domain rules" e apontar esta spec como a atual, junto com a de abertura.
+1. **Seed:** a second admin, a suspended user (with a listing, which must not appear in the feed), open reports (a listing with more than one) and a pair of neighborhoods with a duplicate spelling to test the merge.
+2. **Test guide and Postman:** they cover each action in this document, the refusals (last admin, the 30-day interval, email already in use, a repeated report, reporting one's own listing, editing without a complete sign-up) and the immediate loss of access of the suspended account and the demoted admin.
+3. **`AGENTS.md`:** update the borders rule (16.5) and the one saying the listing keeps the neighborhood of publishing, which now holds "until the owner moves it to their current neighborhood" (rules 3.4 and 6.6), describe the suspension and the admin check in the database in the "Domain rules" and point to this spec as the current one, together with the opening one.
 
-## Restrições
+## Constraints
 
-1. A arquitetura de sempre: portas em `internal/service/ports.go`, memstores nos testes de serviço, regras nos services, handlers finos, JSON em `snake_case`, erros `{"error","field"}`.
-2. Migrations novas, numeradas a partir de `000016`. Nunca editar as aplicadas.
-3. Entrada inválida nunca resulta em 500.
-4. Sem novas dependências Go ou npm sem perguntar.
-5. As rotas de admin ficam sob `/admin`, atrás de `RequireAdmin`, que passa a consultar o banco.
-6. `make up`, `make seed`, `make test` e a collection do Postman continuam funcionando ao final.
+1. The usual architecture: ports in `internal/service/ports.go`, memstores in the service tests, rules in the services, thin handlers, JSON in `snake_case`, errors `{"error","field"}`.
+2. New migrations, numbered from `000016`. Never edit the applied ones.
+3. Invalid input never results in a 500.
+4. No new Go or npm dependencies without asking.
+5. The admin routes live under `/admin`, behind `RequireAdmin`, which now queries the database.
+6. `make up`, `make seed`, `make test` and the Postman collection keep working at the end.
 
-## Histórias e ordem
+## Stories and order
 
-Esta spec virou oito histórias. A ordem de implementação mora no Roadmap (#5), junto com as histórias que não vêm desta spec; esta lista não a repete.
+This spec became eight stories. The implementation order lives in the Roadmap (#5), together with the stories that do not come from this spec; this list does not repeat it.
 
-- #46 Minha conta: ver e editar o perfil e trocar a senha (regras 1, 2 e 5).
-- #47 Editar anúncio e remover foto (regras 6.1 a 6.5).
-- #48 Trocar CEP, bairro e e-mail, mover anúncio e a correção de bairro pelo admin (regras 3, 4, 6.6 e 12.3.3). Fica para depois do lançamento.
-- #49 Admin, a base: checagem de admin no banco, histórico, anúncios em qualquer status e visão geral (regras 9, 10, 11, 14 e 17).
-- #50 Admin, usuários: lista, suspensão e promoção (regras 12 e 13, menos a 12.3.3).
-- #51 Denúncias: o botão no anúncio e a fila no admin (regras 8 e 15).
-- #52 Apagar a conta (regra 7). Depende da #49, porque precisa desvincular o histórico.
-- #53 Admin, bairros: fronteiras e junção (regra 16). Fica para depois do lançamento.
+- #46 My account: see and edit the profile and change the password (rules 1, 2 and 5).
+- #47 Edit a listing and remove a photo (rules 6.1 to 6.5).
+- #48 Change CEP, neighborhood and email, move a listing and the neighborhood correction by the admin (rules 3, 4, 6.6 and 12.3.3). Left for after launch.
+- #49 Admin, the base: the admin check in the database, history, listings in any status and the overview (rules 9, 10, 11, 14 and 17).
+- #50 Admin, users: list, suspension and promotion (rules 12 and 13, except 12.3.3).
+- #51 Reports: the button on the listing and the queue in the admin (rules 8 and 15).
+- #52 Delete the account (rule 7). Depends on #49, because it needs to unlink the history.
+- #53 Admin, neighborhoods: borders and merging (rule 16). Left for after launch.
 
-A segurança (#49, #50, #51) e a exclusão da conta (#52) vêm antes de "Colocar no ar"; a troca de CEP (#48) e os bairros (#53), depois.
+Security (#49, #50, #51) and account deletion (#52) come before "going live"; the CEP change (#48) and the neighborhoods (#53), after.
 
-## Decisões tomadas pelo dono do produto
+## Decisions made by the product owner
 
-1. Ao trocar de bairro, a pessoa pode levar os anúncios para o bairro novo, sem precisar criar outros, sabendo que isso muda quem os vê (regras 3.4 e 6.6).
-2. O resto desta spec foi aprovado como escrito.
+1. When changing neighborhood, the person can take the listings to the new neighborhood, without having to create others, knowing that this changes who sees them (rules 3.4 and 6.6).
+2. The rest of this spec was approved as written.
 
-## Decisões tomadas por mim (o dono pediu para eu escrever sem perguntas e depois aprovou)
+## Decisions made by me (the owner asked me to write without questions and then approved)
 
-1. Duas pontas numa spec só, entregues em 8 histórias.
-2. Troca de bairro com senha e intervalo de 30 dias, para dificultar "visitar" outro bairro só para ver contatos. O CEP continua não verificado, então é um freio, não uma barreira.
-3. A escolha de levar os anúncios não vem pré-marcada, vale para todos os anúncios de uma vez na troca e depois pode ser feita anúncio por anúncio. A correção de bairro pelo admin não move anúncios.
-4. Troca de e-mail com o endereço novo pendente até ser confirmado, e um aviso para o antigo.
-5. Trocar a senha logado encerra as outras sessões.
-6. Editar anúncio exige cadastro completo. Remover foto não exige.
-7. O admin não vê telefone nem WhatsApp, não edita perfis, não edita anúncios e não apaga contas.
-8. Suspensão oculta os anúncios sem apagá-los e bloqueia o acesso na requisição seguinte.
-9. Permissão de admin lida do banco a cada requisição em `/admin`.
-10. Sempre ao menos um admin. Ninguém suspende ou rebaixa a si mesmo.
-11. Denúncia não esconde nada sozinha. O dono do anúncio não é avisado da denúncia, e quem denunciou não é avisado do resultado.
-12. Conta suspensa pode ser apagada, e o e-mail pode voltar. Risco aceito: guardar e-mails apagados contraria o objetivo de apagar.
-13. Histórico de ações do admin imutável, com retrato mínimo do alvo.
-14. Fronteiras e junção de bairros pelo painel, o que revoga o não-objetivo 4 da spec de abertura e muda uma regra do `AGENTS.md`.
-15. Visão geral só com números atuais, sem gráficos.
+1. Two ends in one spec, delivered in 8 stories.
+2. A neighborhood change with a password and a 30-day interval, to make it harder to "visit" another neighborhood just to see contacts. The CEP is still not verified, so it is a brake, not a barrier.
+3. The choice of taking the listings along does not come pre-checked, applies to all listings at once on the change and later can be done listing by listing. The admin's neighborhood correction does not move listings.
+4. An email change with the new address pending until confirmed, and a notice to the old one.
+5. Changing the password while signed in ends the other sessions.
+6. Editing a listing requires a complete sign-up. Removing a photo does not.
+7. The admin does not see phone nor WhatsApp, does not edit profiles, does not edit listings and does not delete accounts.
+8. Suspension hides the listings without deleting them and blocks access on the next request.
+9. The admin permission is read from the database on every request to `/admin`.
+10. Always at least one admin. Nobody suspends or demotes themselves.
+11. A report hides nothing by itself. The listing's owner is not told of the report, and whoever reported is not told of the result.
+12. A suspended account can be deleted, and the email can come back. An accepted risk: keeping deleted emails goes against the goal of deleting.
+13. An immutable admin action history, with a minimal snapshot of the target.
+14. Borders and merging neighborhoods through the panel, which revokes non-goal 4 of the opening spec and changes an `AGENTS.md` rule.
+15. An overview with only current numbers, with no charts.
 
-## Deixado para quem construir
+## Left to whoever builds it
 
-1. Nomes de tabelas, colunas e rotas. Sugestões: `users.suspended_at` e `users.suspension_reason`, `users.pending_email`, `users.neighborhood_changed_at`, link do tipo `email_change`, `listing_reports`, `admin_actions`, rotas `PATCH /me`, `POST /me/password`, `POST /me/email`, `POST /me/cep`, `DELETE /me`, `PATCH /listings/:id`, `DELETE /listings/:id/photos/:n`, `POST /listings/:id/reports` e `/admin/...`.
-2. Onde fica a checagem de suspensão (no middleware de auth, com uma consulta por requisição autenticada, ou outra forma), desde que o anti-objetivo 4 valha.
-3. Como ocultar os anúncios de contas suspensas no feed e no detalhe (JOIN, filtro ou outra forma).
-4. O endereço de "fale com o suporte" na mensagem de conta suspensa (uma variável de ambiente, por exemplo).
-5. O visual das telas, seguindo o da história #20.
-6. Como dividir cada história em subtarefas.
+1. Names of tables, columns and routes. Suggestions: `users.suspended_at` and `users.suspension_reason`, `users.pending_email`, `users.neighborhood_changed_at`, a link of type `email_change`, `listing_reports`, `admin_actions`, routes `PATCH /me`, `POST /me/password`, `POST /me/email`, `POST /me/cep`, `DELETE /me`, `PATCH /listings/:id`, `DELETE /listings/:id/photos/:n`, `POST /listings/:id/reports` and `/admin/...`.
+2. Where the suspension check lives (in the auth middleware, with one query per authenticated request, or another way), as long as anti-goal 4 holds.
+3. How to hide the listings of suspended accounts in the feed and the detail (a JOIN, a filter or another way).
+4. The address for "talk to support" in the suspended-account message (an environment variable, for example).
+5. The look of the screens, following that of story #20.
+6. How to divide each story into subtasks.

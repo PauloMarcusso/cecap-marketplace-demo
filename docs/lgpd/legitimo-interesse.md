@@ -1,58 +1,58 @@
-# Avaliação de legítimo interesse
+# Legitimate interest assessment
 
-Cecap Marketplace · história #84 · última revisão: 2026-11-29
+Cecap Marketplace · LGPD compliance work · last reviewed: 2026-11-29
 
-Base: legítimo interesse, art. 7º, IX, e art. 10 da LGPD. A avaliação segue o teste do relatório preliminar: finalidade, necessidade, balanceamento e salvaguardas. É uma análise do projeto, não parecer jurídico; o texto dos artigos citados deve ser conferido no oficial (**a confirmar**, conforme a seção 16 do relatório).
+Basis: legitimate interest, art. 7, IX, and art. 10 of the LGPD (Brazil's general data protection law). The assessment follows the test from the preliminary report: purpose, necessity, balancing and safeguards. It is an analysis of the project, not legal advice; the text of the articles cited must be checked against the official one (**to be confirmed**, per section 16 of the report).
 
-O app não usa consentimento como base. Os tratamentos abaixo não dependem de a pessoa "aceitar": dependem desta avaliação.
+The app does not use consent as a basis. The processing below does not depend on the person "accepting": it depends on this assessment.
 
-## 1. Moderação e denúncias
+## 1. Moderation and reports
 
-**Dados:** `listing_reports` (quem denunciou, motivo, texto de até 500 caracteres, título, dono do anúncio, resolução) e `users.suspended_at` / `suspension_reason`.
+**Data:** `listing_reports` (who reported, reason, text of up to 500 characters, title, listing owner, resolution) and `users.suspended_at` / `suspension_reason`.
 
-- **Finalidade.** Proteger os usuários de golpes, conteúdo proibido, ofensas e spam, e manter o serviço confiável. É interesse legítimo do controlador e dos usuários.
-- **Necessidade.** Sem guardar a denúncia e a decisão, o admin não vê que o mesmo anúncio ou a mesma conta foi denunciado várias vezes, e não revisa uma decisão. Só o necessário é guardado: motivo, texto curto (obrigatório), título, e quem denunciou. Telefone, WhatsApp e endereço nunca aparecem na fila. A denúncia não esconde nada e não avisa ninguém, para não expor quem denuncia.
-- **Balanceamento.** Quem é denunciado tem a expectativa razoável de que um serviço de classificados modere. O impacto possível (suspensão, remoção) é relevante, por isso só o admin decide, e o motivo da suspensão é interno. A pessoa pode pedir esclarecimento pelo e-mail de contato. Quem denuncia espera que o nome não vá ao denunciado: não vai.
-- **Salvaguardas.** Só admins veem a fila e o texto; quem denunciou vê as próprias denúncias, e o dono do anúncio vê só as procedentes (motivo, data e resultado), nunca quem denunciou nem o texto; uma denúncia aberta por pessoa por anúncio (sem uso como arma em massa); texto livre limitado a 500 caracteres; Termos pedem que ninguém inclua dado sensível; decisões registradas no histórico do admin; a pessoa pode apagar a conta, o que apaga as denúncias que ela fez; a política promete só análise, sem prazo nem resultado.
+- **Purpose.** Protect users from scams, prohibited content, abuse and spam, and keep the service trustworthy. It is a legitimate interest of the controller and of the users.
+- **Necessity.** Without keeping the report and the decision, the admin cannot see that the same listing or the same account was reported several times, and cannot review a decision. Only what is needed is kept: reason, short text (required), title, and who reported. Phone, WhatsApp and address never appear in the queue. A report hides nothing and notifies nobody, so as not to expose whoever reports.
+- **Balancing.** The person reported has a reasonable expectation that a classifieds service moderates. The possible impact (suspension, removal) is relevant, which is why only the admin decides, and the reason for a suspension is internal. The person can ask for clarification through the contact email. Whoever reports expects their name not to reach the person reported: it does not.
+- **Safeguards.** Only admins see the queue and the text; whoever reported sees their own reports, and the listing owner sees only the upheld ones (reason, date and result), never who reported nor the text; one open report per person per listing (no use as a mass weapon); free text limited to 500 characters; the Terms ask that nobody include sensitive data; decisions recorded in the admin history; the person can delete the account, which deletes the reports they made; the policy promises only analysis, with no deadline or result.
 
-## 2. Histórico do admin
+## 2. Admin history
 
-**Dados:** `admin_actions` (admin, ação, data, motivo, tipo e identificador do alvo, rótulo do alvo).
+**Data:** `admin_actions` (admin, action, date, reason, type and identifier of the target, label of the target).
 
-- **Finalidade.** Prestação de contas: saber quem fez o quê, quando e por quê, e poder corrigir um erro ou responder a uma contestação. Também protege o controlador em disputas (exercício regular de direitos, art. 7º, VI, citado pelo relatório; **a confirmar**).
-- **Necessidade.** Não há como provar uma ação de moderação sem um registro que não possa ser reescrito. Por isso nenhuma rota edita ou apaga essas linhas. Mas a identidade do alvo não precisa permanecer: a ação, a data, o admin e o motivo bastam para a prestação de contas.
-- **Balanceamento.** Guardar para sempre nome e e-mail de quem apagou a conta contradiz a exclusão e a minimização (risco apontado pelo relatório). Por isso, ao apagar a conta, `target_label` das ações sobre ela vira "Conta apagada" e `target_id` fica nulo. As ações sobre anúncios mantêm o título (não é dado da pessoa por si só; a ligação à pessoa já foi desfeita).
-- **Salvaguardas.** Só admins veem; o admin não vê telefone, WhatsApp nem endereço em nenhuma tela; o motivo de uma suspensão nunca é mostrado à pessoa; anonimização do rótulo na exclusão; prazo de guarda a definir (hoje sem prazo, ponto em aberto para o dono); orientar admins a não escrever dado pessoal no motivo, que não é reescrito.
+- **Purpose.** Accountability: knowing who did what, when and why, and being able to correct a mistake or answer a challenge. It also protects the controller in disputes (regular exercise of rights, art. 7, VI, cited by the report; **to be confirmed**).
+- **Necessity.** There is no way to prove a moderation action without a record that cannot be rewritten. That is why no route edits or deletes those rows. But the target's identity does not need to remain: the action, the date, the admin and the reason are enough for accountability.
+- **Balancing.** Keeping forever the name and email of someone who deleted their account contradicts deletion and minimization (a risk pointed out by the report). That is why, when the account is deleted, `target_label` of the actions about it becomes "Conta apagada" (deleted account) and `target_id` becomes null. Actions about listings keep the title (it is not the person's data by itself; the link to the person has already been undone).
+- **Safeguards.** Only admins see it; the admin does not see phone, WhatsApp or address on any screen; the reason for a suspension is never shown to the person; anonymization of the label on deletion; retention period to be defined (today none, an open point for the owner); admins are told not to write personal data in the reason, which is not rewritten.
 
-## 3. Manter as denúncias recebidas depois que a conta é apagada
+## 3. Keeping received reports after the account is deleted
 
-**Dados:** denúncias de outras pessoas contra anúncios de quem apagou a conta, só com título, motivo, data e resolução.
+**Data:** reports by other people against listings of someone who deleted their account, with only title, reason, date and resolution.
 
-- **Finalidade.** Manter o histórico de como as contas se comportam, para reconhecer padrões (por exemplo, a mesma pessoa que apaga a conta e volta a se cadastrar depois de denúncias), e proteger quem denunciou de ter a denúncia desfeita pelo apagamento da conta do denunciado.
-- **Necessidade.** Sem o histórico, apagar a conta serviria para fugir da moderação. O que se mantém é o mínimo: o título, o motivo e a resolução, sem vínculo com a pessoa (`listing_id` e `listing_owner_id` nulos).
-- **Balanceamento.** Para a pessoa, o dado deixa de ser identificável ao ser desvinculado; o efeito sobre ela é praticamente nulo. O interesse da plataforma e de quem denunciou é real. Ressalva: o título e o texto livre podem permitir que alguém reconheça o anúncio; por isso o texto da denúncia é curto e a política declara isso.
-- **Salvaguardas.** Desvínculo na exclusão; as denúncias que a própria pessoa fez são apagadas; as abertas são resolvidas como `apagado_pelo_dono`; só o admin acessa; a política diz que essas informações podem permanecer sem identificação; prazo máximo a definir (em aberto para o dono).
+- **Purpose.** Keep the history of how accounts behave, to recognize patterns (for example, the same person who deletes the account and signs up again after reports), and protect whoever reported from having the report undone by the deletion of the reported person's account.
+- **Necessity.** Without the history, deleting the account would serve to escape moderation. What is kept is the minimum: the title, the reason and the resolution, with no link to the person (`listing_id` and `listing_owner_id` null).
+- **Balancing.** For the person, the data stops being identifiable once unlinked; the effect on them is practically nil. The interest of the platform and of whoever reported is real. Caveat: the title and the free text may allow someone to recognize the listing; that is why the report text is short and the policy says so.
+- **Safeguards.** Unlinking on deletion; the reports the person made themselves are deleted; the open ones are resolved as `apagado_pelo_dono` (deleted by the owner); only the admin has access; the policy says this information may remain without identification; maximum period to be defined (open for the owner).
 
-## 4. Registros de acesso e limites de tentativa
+## 4. Access logs and attempt limits
 
-**Registros de acesso.** Dados: IP, data e hora, método, rota (no nginx, sem a query string), status, tamanho e tempo de resposta, user-agent (ver `registro-de-operacoes.md`, 3.8).
+**Access logs.** Data: IP, date and time, method, route (in nginx, without the query string), status, size and response time, user-agent (see `registro-de-operacoes.md`, 3.8).
 
-- **Finalidade.** Segurança e operação: investigar abuso, invasão e falhas, e diagnosticar o serviço.
-- **Necessidade.** Sem o IP e a hora de cada requisição não há como rastrear um ataque nem reproduzir um erro. Não se grava corpo, token, query string do nginx nem `Referer`.
-- **Balanceamento.** Quem usa um serviço web espera que o servidor registre o acesso; o dado fica com quem opera a infraestrutura, nenhuma tela do app o mostra e o prazo é curto. Impacto baixo.
-- **Salvaguardas.** Retenção de **30 dias**, cumprida pela infraestrutura (#86); acesso restrito a quem opera; sem uso para outra finalidade. A aplicação do art. 15 do Marco Civil a este app não foi confirmada por advogado; por isso não se chama de obrigação legal.
+- **Purpose.** Security and operation: investigating abuse, intrusion and failures, and diagnosing the service.
+- **Necessity.** Without the IP and time of each request there is no way to trace an attack or reproduce an error. No body, token, nginx query string or `Referer` is recorded.
+- **Balancing.** Whoever uses a web service expects the server to record the access; the data stays with whoever operates the infrastructure, no screen of the app shows it and the period is short. Low impact.
+- **Safeguards.** **30-day** retention, met by the infrastructure; access restricted to whoever operates it; no use for another purpose. The application of art. 15 of the Marco Civil da Internet (Brazil's internet law) to this app has not been confirmed by a lawyer, which is why it is not called a legal obligation.
 
-**Limites de tentativa.** O uso do IP em memória nos limites de tentativa (login, cadastro, recuperação de senha) é segurança, legítimo interesse: o dado fica só em memória por minutos a 1 hora e não é usado para outra finalidade.
+**Attempt limits.** The use of the in-memory IP in the attempt limits (login, sign-up, password recovery) is security, legitimate interest: the data stays only in memory for minutes to 1 hour and is not used for another purpose.
 
-## 5. Primeiro nome, mês de entrada e contagem de anúncios ativos no anúncio
+## 5. First name, join month and active listing count on the listing
 
-**Dados:** o primeiro nome (`users.name`, só a primeira palavra), o mês e o ano de `users.created_at` e o número de anúncios ativos da pessoa, mostrados no detalhe do anúncio ("Quem anuncia") para qualquer pessoa, mesmo sem conta. Não aparecem no feed.
+**Data:** the first name (`users.name`, only the first word), the month and year of `users.created_at` and the number of the person's active listings, shown on the listing detail ("Quem anuncia", who is selling) to anyone, even without an account. They do not appear in the feed.
 
-- **Finalidade.** Dar confiança a quem negocia: saber com quem fala, há quanto tempo a pessoa está no app e se tem outros anúncios.
-- **Necessidade.** Um anúncio anônimo, sem nenhum sinal da pessoa, dificulta a decisão de contatar. Só o mínimo aparece: nada de sobrenome, e-mail, telefone, endereço ou CEP.
-- **Balanceamento.** Quem anuncia espera ser identificado de algum modo para vender a vizinhos. O primeiro nome é pouco identificador sozinho; o impacto é baixo. O telefone e o WhatsApp continuam sob a regra de visibilidade do contato.
-- **Salvaguardas.** A política de privacidade (atualizada em 22/11/2026) declara o uso; sem novo aceite dos Termos por causa desta contagem (a versão subiu depois, para `2026-11-26`, por outro motivo: a retenção de logs); a pessoa que não quer aparecer pode apagar o anúncio ou a conta; a contagem só considera anúncios ativos; conta suspensa não tem o anúncio público.
+- **Purpose.** Give confidence to whoever is negotiating: knowing who they are talking to, how long the person has been in the app and whether they have other listings.
+- **Necessity.** An anonymous listing, with no sign of the person, makes the decision to make contact harder. Only the minimum appears: no surname, email, phone, address or CEP.
+- **Balancing.** Whoever posts expects to be identified in some way to sell to neighbors. The first name is not very identifying on its own; the impact is low. The phone and WhatsApp remain under the contact visibility rule.
+- **Safeguards.** The privacy policy (updated on 2026-11-22) declares the use; no new acceptance of the Terms because of this count (the version was raised later, to `2026-11-26`, for another reason: log retention); a person who does not want to appear can delete the listing or the account; the count considers only active listings; a suspended account has no public listing.
 
-## 6. Revisão
+## 6. Review
 
-Revisar esta avaliação quando: o app tiver receita ou CNPJ; mudar o que o admin vê; aparecer novo uso de denúncias ou de moderação (por exemplo, decisão automática); a ANPD publicar orientação nova. Quem revisa: o controlador.
+Review this assessment when: the app has revenue or a company registration number; what the admin sees changes; a new use of reports or moderation appears (for example, an automated decision); the ANPD (Brazil's data protection authority) publishes new guidance. Who reviews: the controller.

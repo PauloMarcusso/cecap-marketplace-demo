@@ -1,36 +1,36 @@
-# Tetos de preço e título dos anúncios
+# Price ceilings and listing title
 
-Contrato completo; o resumo fica no `AGENTS.md`. Mude os dois juntos, e o app (`frontend/src/lib/validateListing.ts`) junto com o backend (`priceCeiling` e `hasWordWithoutVowel` em `backend/internal/service/listing_service.go`, chamados por `normalizeListing`).
+The complete contract; the summary lives in `AGENTS.md`. Change both together, and the app (`frontend/src/lib/validateListing.ts`) together with the backend (`priceCeiling` and `hasWordWithoutVowel` in `backend/internal/service/listing_service.go`, called by `normalizeListing`).
 
-## Tetos de preço
+## Price ceilings
 
-Valem para todas as categorias, ao criar e ao editar. Acima do teto: 400 com `field` `price` e a mensagem literal abaixo (o app mostra o mesmo texto no campo, antes de enviar). No teto exato passa; um centavo acima falha.
+They apply to every category, on create and on edit. Above the ceiling: 400 with `field` `price` and the literal message below (the app shows the same text in the field, before sending). At the exact ceiling it passes; one cent above fails. The messages are the product's user-facing text and stay in Portuguese.
 
-| Categoria | Teto | Mensagem |
+| Category | Ceiling | Message |
 |---|---|---|
-| Venda (`sale`) | R$ 100.000,00 | O preço máximo em Venda é R$ 100.000,00. |
-| Serviço (`service`) | R$ 100.000,00 | O preço máximo em Serviço é R$ 100.000,00. |
-| Procuro (`wanted`) | R$ 100.000,00 | O preço máximo em Procuro é R$ 100.000,00. |
-| Aluguel (`rent`) | R$ 50.000,00 por período | O preço máximo em Aluguel é R$ 50.000,00. |
-| Imóveis à venda (`property`, `purpose = sale`) | R$ 20.000.000,00 | O preço máximo em Imóveis à venda é R$ 20.000.000,00. |
-| Imóveis para alugar (`property`, `purpose = rent`) | R$ 100.000,00 por mês | O preço máximo em Imóveis para alugar é R$ 100.000,00. |
-| Desapego (`giveaway`) | sem preço | não se aplica |
+| Sale (`sale`) | R$ 100,000.00 | O preço máximo em Venda é R$ 100.000,00. |
+| Service (`service`) | R$ 100,000.00 | O preço máximo em Serviço é R$ 100.000,00. |
+| Wanted (`wanted`, "Procuro") | R$ 100,000.00 | O preço máximo em Procuro é R$ 100.000,00. |
+| Rent (`rent`) | R$ 50,000.00 per period | O preço máximo em Aluguel é R$ 50.000,00. |
+| Property for sale (`property`, `purpose = sale`) | R$ 20,000,000.00 | O preço máximo em Imóveis à venda é R$ 20.000.000,00. |
+| Property for rent (`property`, `purpose = rent`) | R$ 100,000.00 per month | O preço máximo em Imóveis para alugar é R$ 100.000,00. |
+| Giveaway (`giveaway`, "Desapego") | no price | not applicable |
 
-O teto é conferido no fim de `normalizeListing`, depois da validação de `purpose`; imóvel sem finalidade usa o teto de venda (e já é recusado por `purpose`). O limite da coluna (`NUMERIC(12,2)`, `MaxPrice`) continua valendo por baixo e não mudou.
+The ceiling is checked at the end of `normalizeListing`, after the `purpose` validation; a property with no purpose uses the sale ceiling (and is already refused by `purpose`). The column's limit (`NUMERIC(12,2)`, `MaxPrice`) still holds underneath and did not change.
 
-## Título
+## Title
 
-Além de 3 a 100 caracteres, não pode ter nenhuma palavra de 5 letras ou mais sem vogal (palavra é uma sequência contínua de letras; dígitos, espaços e pontuação separam; vogais: a, e, i, o, u, com ou sem acento, maiúscula ou minúscula; "y" não conta). "TV LG 43", "DVD", "TV 50\"" e "bcdf" passam; "gjhghjg" e "Vendo bcdfg" não. Senão: 400 com `field` `title` e "Escreva o título com palavras. Ex.: Bicicleta aro 29." O app só confere as vogais quando o tamanho já está certo, para mostrar uma mensagem por vez.
+Besides 3 to 100 characters, it cannot have any word of 5 or more letters with no vowel (a word is a continuous sequence of letters; digits, spaces and punctuation separate; vowels: a, e, i, o, u, with or without an accent, upper or lower case; "y" does not count). "TV LG 43", "DVD", "TV 50\"" and "bcdf" pass; "gjhghjg" and "Vendo bcdfg" do not. Otherwise: 400 with `field` `title` and "Escreva o título com palavras. Ex.: Bicicleta aro 29." (Write the title with words. E.g. "Bicicleta aro 29".) The app only checks the vowels once the length is already right, to show one message at a time.
 
-## Quando vale
+## When it applies
 
-- Criar e editar: validam.
-- Renovar, pausar, reativar e marcar como vendido: não revalidam. Não há migration: um anúncio antigo fora da regra continua no ar e pode ser renovado; só é barrado quando o dono o edita sem corrigir o preço ou o título.
+- Create and edit: they validate.
+- Renew, pause, reactivate and mark as sold: they do not revalidate. There is no migration: an old listing outside the rule stays up and can be renewed; it is only stopped when the owner edits it without fixing the price or the title.
 
-## Visibilidade do contato padrão
+## Default contact visibility
 
-`contact_visibility` é `registered` ("Todos") ou `neighborhood_only` ("Só do meu bairro"); outro valor dá 400 `contact_visibility`. O padrão é `registered`: criar sem o campo grava `registered` (`normalizeListing`), e o DEFAULT da coluna também é `registered` (migration `000028`). Editar sem o campo mantém a visibilidade salva do anúncio. No formulário, "Todos" vem primeiro (à esquerda) e marcado ao criar, com "Mais alcance, de qualquer bairro (padrão)."; "Só do meu bairro" tem "Mais privacidade."; a edição mostra o valor salvo. A troca do padrão não mudou nenhum anúncio existente (a migration não faz UPDATE). Só o contato (telefone e WhatsApp) segue a visibilidade, sempre em `redactContact`, no backend; o anúncio aparece para todos.
+`contact_visibility` is `registered` ("Todos", everyone) or `neighborhood_only` ("Só do meu bairro", my neighborhood only); any other value gives 400 `contact_visibility`. The default is `registered`: creating without the field stores `registered` (`normalizeListing`), and the column's DEFAULT is also `registered` (migration `000028`). Editing without the field keeps the listing's saved visibility. In the form, "Todos" comes first (on the left) and checked when creating, with "Mais alcance, de qualquer bairro (padrão)." (More reach, from any neighborhood (default)); "Só do meu bairro" has "Mais privacidade." (More privacy); editing shows the saved value. Changing the default did not alter any existing listing (the migration does no UPDATE). Only the contact (phone and WhatsApp) follows the visibility, always in `redactContact`, in the backend; the listing itself appears to everyone.
 
-## Preço digitado e foto ampliada
+## Typed price and enlarged photo
 
-O campo de preço só aceita dígitos e a vírgula dos centavos: o que for digitado ou colado fora disso (letras, símbolos) é descartado na hora, com os centavos cortados em 2 casas. O ponto é lido antes de sair: havendo vírgula, os pontos são milhar ("1.500,00" → "1500,00"); sem vírgula, se o texto casa com milhar agrupado `^\d{1,3}(\.\d{3})+$` ("1.500", "10.000", "1.250.000") os pontos saem ("1500"), senão o primeiro ponto vira a vírgula decimal ("19.99" → "19,99", "1." → "1,") e os demais saem (`sanitizePriceInput` em `frontend/src/lib/validateListing.ts`). Tetos e mensagens continuam os acima. Na página do anúncio, clicar na foto abre a foto ampliada em tela cheia (`PhotoLightbox.tsx`) em qualquer categoria; fechar devolve o foco ao botão "Ampliar foto".
+The price field only accepts digits and the cents comma: whatever is typed or pasted outside that (letters, symbols) is discarded on the spot, with the cents cut to 2 places. The dot is read before it leaves: if there is a comma, the dots are thousands separators ("1.500,00" → "1500,00"); with no comma, if the text matches grouped thousands `^\d{1,3}(\.\d{3})+$` ("1.500", "10.000", "1.250.000") the dots go away ("1500"), otherwise the first dot becomes the decimal comma ("19.99" → "19,99", "1." → "1,") and the rest go away (`sanitizePriceInput` in `frontend/src/lib/validateListing.ts`). The ceilings and messages stay as above. On the listing page, clicking the photo opens the enlarged photo full screen (`PhotoLightbox.tsx`) in any category; closing returns focus to the "Ampliar foto" (enlarge photo) button.

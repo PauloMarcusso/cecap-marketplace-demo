@@ -1,93 +1,93 @@
-# Destaques no topo da home (eventos e divulgações)
+# Highlights at the top of the home page (events and promotions)
 
-Data: 2026-11-23. Antecipa, em versão enxuta, os itens "Eventos do bairro" (Fase 2) e "Anúncios de eventos patrocinados" / "Destaque pago" (Fase 3) do spec de 2026-07-31 e do Roadmap.
+Date: 2026-11-23. Brings forward, in a lean version, the items "Neighborhood events" (phase 2) and "Sponsored event listings" / "Paid highlight" (phase 3) of the 2026-07-31 spec and the Roadmap. Story numbers refer to the original private repository.
 
-## Por quê
+## Why
 
-O dono quer uma nova forma de o app gerar receita. O caso que motivou: o Clube Recreativo do Parque Cecap vai receber um show do Zeca Pagodinho e quer que o bairro fique sabendo. Quem compra um destaque (organizador de evento, comércio) quer duas coisas: **mais gente do bairro vendo** e **mais gente clicando para comprar ou saber mais**. Os números de visualização e clique provam isso ao cliente e ajudam a vender o próximo destaque.
+The owner wants a new way for the app to generate revenue. The case that motivated it: the Clube Recreativo do Parque Cecap (a local recreation club) will host a show by Zeca Pagodinho and wants the neighborhood to find out. Whoever buys a highlight (an event organizer, a shop) wants two things: **more people from the neighborhood seeing it** and **more people clicking to buy or learn more**. The view and click numbers prove this to the customer and help sell the next highlight.
 
-**Por enquanto não se cobra.** O produto nasce gratuito (ou com valor combinado por fora com o dono) para provar a demanda antes de existir qualquer pagamento no app.
+**For now, nothing is charged.** The product starts free (or with a value agreed outside the app with the owner) to prove the demand before any payment exists in the app.
 
-## Objetivos
+## Goals
 
-- Quem tem conta pede um destaque no app; o dono revisa e aprova ou recusa.
-- O destaque aparece como banner patrocinado num carrossel no topo da home, para o bairro de quem pede e os vizinhos dele.
-- Cada destaque tem uma página pública com os detalhes e um botão para o link do cliente.
-- O cliente vê na conta quantas pessoas viram, abriram e clicaram.
+- Whoever has an account requests a highlight in the app; the owner reviews and approves or rejects it.
+- The highlight appears as a sponsored banner in a carousel at the top of the home page, for the requester's neighborhood and its neighbors.
+- Each highlight has a public page with the details and a button to the customer's link.
+- The customer sees in their account how many people saw, opened and clicked.
 
-## Fora do escopo
+## Out of scope
 
-- Pagamento no app (gateway, Pix automático, nota fiscal, estorno) e tabela de preços.
-- Lojinhas e a faixa "Lojas do bairro" (outra história; aqui só não se bloqueia o lugar dela no layout).
-- Faixas de alcance (só bairro, cidade, etc.) com preços diferentes.
-- Venda de ingresso dentro do app.
+- Payment in the app (gateway, automatic Pix, invoicing, refunds) and a price table.
+- Little shops and the "Lojas do bairro" strip (another story; here we only do not block its place in the layout).
+- Reach tiers (only the neighborhood, the city, etc.) with different prices.
+- Selling tickets inside the app.
 
-## Anti-objetivos (falhar mesmo funcionando)
+## Anti-goals (a failure even if it works)
 
-- Conteúdo pago sem a marca "Patrocinado".
-- Métricas que revelem ao cliente quem viu ou clicou (só totais).
-- Medir visitantes por IP ou por qualquer dado que identifique a pessoa.
-- Enfraquecer regras dos anúncios (teto de preço, visibilidade de contato, feed, perfil para publicar) com exceções para destaque.
-- Topo da home virar parede de anúncios (o limite de 5 existe para isso).
+- Paid content without the "Patrocinado" (sponsored) mark.
+- Metrics that reveal to the customer who saw or clicked (totals only).
+- Measuring visitors by IP or by any data that identifies the person.
+- Weakening the listing rules (price ceiling, contact visibility, feed, a profile to publish) with exceptions for highlights.
+- The top of the home page turning into a wall of ads (the limit of 5 exists for this).
 
-## Abordagens consideradas
+## Approaches considered
 
-1. **Destaque como peça própria** (escolhida): tabela, rotas, fila de aprovação e métricas próprias, reaproveitando bairro e fronteiras, envio de fotos e "Ajustar", job de expiração e o padrão de admin. Não exige exceção em nenhuma regra dos anúncios; custa mais código novo.
-2. Destaque como categoria de anúncio: ganha fotos, bairro e expiração de graça, mas quase toda regra de anúncio ganharia um "exceto destaque".
-3. Camada genérica de "vagas pagas" apontando para anúncio, loja ou evento: prepara as lojinhas, mas é abstração para um caso que não existe, e no layout escolhido as lojas ficam numa faixa separada.
+1. **A highlight as a piece of its own** (chosen): its own table, routes, approval queue and metrics, reusing neighborhood and borders, photo upload and "Ajustar" (adjust), the expiry job and the admin pattern. It requires no exception in any listing rule; it costs more new code.
+2. A highlight as a listing category: it gets photos, neighborhood and expiry for free, but almost every listing rule would gain an "except highlights".
+3. A generic "paid slots" layer pointing to a listing, a shop or an event: it prepares the little shops, but it is an abstraction for a case that does not exist, and in the chosen layout the shops go in a separate strip.
 
-O dono escolheu a 1.
+The owner chose 1.
 
-## Decisões do dono
+## Owner's decisions
 
-- **Um produto, dois tipos.** *Evento*: título, data, horário, local, preço do ingresso (texto livre, ex.: "R$ 80" ou "Grátis"), descrição, link. *Divulgação*: título, texto curto, descrição, link. Ambos com foto de fundo do banner e, opcionalmente, o cartaz ou fotos em qualquer formato para a página do destaque.
-- **Alcance:** o bairro do destaque e os bairros que fazem fronteira com ele (`neighborhood_borders`, não transitivo). Quem entra sem conta vê os destaques ativos de qualquer bairro.
-- **Fluxo:** quem tem conta preenche "Divulgar no bairro" e envia; o dono revisa o conteúdo e aprova ou recusa; o cliente acompanha status e métricas na própria conta. Sem pagamento no app.
-- **Aviso de preço controlado pelo dono.** O formulário "Divulgar no bairro" mostra um aviso que o dono define no painel, sem deploy: modo "Gratuito por enquanto" ou "Valor a combinar comigo", com um texto editável. O texto exato e onde mais ele aparece serão acertados com o dono durante a implementação.
-- **Carrossel:** até **5** destaques ao mesmo tempo, num carrossel de banners com setas e pontos, **logo abaixo da busca** na home (opção B do mockup). Abaixo do carrossel fica, no futuro, a faixa "Lojas do bairro"; depois vêm os filtros e a grade de anúncios.
-- **O app monta o banner:** a foto de fundo, enquadrada pelo "Ajustar" num formato de faixa, recebe por cima o selo "Patrocinado", o título, uma linha de detalhe (evento: data, hora e local; divulgação: texto curto) e "Ver detalhes". O cliente não envia arte pronta. O texto é texto de verdade (acessível), não pixel da imagem.
-- **Métricas:** viram (banner exibido no carrossel), abriram (página do destaque) e clicaram (botão do link), em totais por dia.
+- **One product, two types.** *Event*: title, date, time, place, ticket price (free text, e.g. "R$ 80" or "Grátis"), description, link. *Promotion*: title, short text, description, link. Both with a banner background photo and, optionally, the poster or photos in any format for the highlight's page.
+- **Reach:** the highlight's neighborhood and the neighborhoods that border it (`neighborhood_borders`, not transitive). Someone who comes in without an account sees the active highlights of any neighborhood.
+- **Flow:** whoever has an account fills in "Divulgar no bairro" (promote in the neighborhood) and sends it; the owner reviews the content and approves or rejects; the customer follows status and metrics in their own account. No payment in the app.
+- **Price notice controlled by the owner.** The "Divulgar no bairro" form shows a notice that the owner defines in the panel, without a deploy: a mode "Gratuito por enquanto" (free for now) or "Valor a combinar comigo" (value to agree with me), with an editable text. The exact text and where else it appears will be settled with the owner during implementation.
+- **Carousel:** up to **5** highlights at once, in a carousel of banners with arrows and dots, **right below the search** on the home page (option B of the mockup). Below the carousel, in the future, goes the "Lojas do bairro" strip; then come the filters and the listing grid.
+- **The app builds the banner:** the background photo, framed by "Ajustar" in a strip format, receives on top the "Patrocinado" badge, the title, a detail line (event: date, time and place; promotion: short text) and "Ver detalhes" (see details). The customer does not send finished artwork. The text is real text (accessible), not image pixels.
+- **Metrics:** saw (banner shown in the carousel), opened (the highlight's page) and clicked (the link button), in totals per day.
 
-## Propostas aceitas pelo dono (sem objeção na conversa)
+## Proposals accepted by the owner (no objection in the conversation)
 
-- **Quem pode pedir:** quem pode publicar anúncio (perfil completo: nome, e-mail confirmado, telefone ou WhatsApp, bairro), com a mesma recusa que nomeia o primeiro item faltante.
-- **Bairro do destaque:** o da conta de quem pede no momento do pedido, lido do banco, nunca do formulário (como os anúncios).
-- **Status:** rascunho → aguardando aprovação → aprovado (entra no ar na data de início) → encerrado; ou recusado (com motivo) e tirado do ar pelo dono. Aprovar, recusar e tirar do ar gravam `admin_actions` na mesma transação, com snapshot do título.
-- **Vaga:** o dono só consegue aprovar se, em todo o período pedido, nenhum bairro alcançado ficaria com mais de 5 destaques ativos ao mesmo tempo (contando o bairro do destaque e os vizinhos).
-- **Edição depois de aprovado:** mudança de conteúdo volta para aprovação; a versão aprovada continua no ar até a nova ser aprovada.
-- **Duração:** evento fica no ar da data de início aprovada até o fim do dia do evento; divulgação, entre as datas de início e fim pedidas e conferidas pelo dono. O job de hora em hora que expira anúncios também encerra destaques.
-- **Página do destaque:** pública, com fotos ou cartaz em qualquer formato, todos os detalhes e o botão para o link. O link precisa ser `https://` e é visto pelo dono ao aprovar.
-- **Sem telefone nem WhatsApp no destaque:** o contato é só o link; as regras de visibilidade de contato dos anúncios não se aplicam.
-- **Fora do feed de anúncios:** destaque aparece só no carrossel e na própria página.
-- **Ordem:** sorteada a cada carregamento; visitante sem conta vê no máximo 5, sorteados entre os ativos.
-- **Contagem:** uma vez por dia por pessoa e por métrica. Com conta, pela conta; sem conta, por um identificador aleatório guardado no aparelho (nunca IP). O cliente só vê totais por dia.
-- **Denúncia:** quem tem conta com e-mail confirmado pode denunciar um destaque ativo, como nos anúncios.
-- **Termos de uso:** ganham uma seção sobre conteúdo patrocinado e o que é proibido divulgar.
-- **Aceite no formulário (decisão do dono):** ninguém reaceita os termos. Quem pede um destaque marca "Li e aceito as regras de conteúdo patrocinado"; o destaque guarda a data e a versão dessas regras (só isso, sem IP nem user-agent, como no cadastro). Sem a marcação, o envio é recusado com 400. Mudar as regras é trocar a versão delas; destaques novos e reenviados aceitam a versão atual.
+- **Who can request:** whoever can publish a listing (a complete profile: name, confirmed email, phone or WhatsApp, neighborhood), with the same refusal that names the first missing item.
+- **The highlight's neighborhood:** the requester's account neighborhood at the time of the request, read from the database, never from the form (like listings).
+- **Status:** draft → awaiting approval → approved (goes live on the start date) → ended; or rejected (with a reason) and taken down by the owner. Approving, rejecting and taking down write `admin_actions` in the same transaction, with a snapshot of the title.
+- **Slot:** the owner can only approve if, across the whole requested period, no reached neighborhood would end up with more than 5 active highlights at once (counting the highlight's neighborhood and the neighbors).
+- **Editing after approval:** a content change goes back to approval; the approved version stays up until the new one is approved.
+- **Duration:** an event stays up from the approved start date until the end of the event day; a promotion, between the requested start and end dates, checked by the owner. The hourly job that expires listings also ends highlights.
+- **The highlight's page:** public, with photos or a poster in any format, all the details and the button to the link. The link must be `https://` and is seen by the owner when approving.
+- **No phone or WhatsApp on the highlight:** the contact is only the link; the contact visibility rules of listings do not apply.
+- **Outside the listing feed:** a highlight appears only in the carousel and on its own page.
+- **Order:** drawn at random on each load; a visitor without an account sees at most 5, drawn among the active ones.
+- **Counting:** once a day per person and per metric. With an account, by the account; without one, by a random identifier kept on the device (never IP). The customer only sees totals per day.
+- **Reporting:** whoever has an account with a confirmed email can report an active highlight, as with listings.
+- **Terms of use:** gain a section about sponsored content and what it is forbidden to promote.
+- **Acceptance on the form (the owner's decision):** nobody re-accepts the terms. Whoever requests a highlight ticks "Li e aceito as regras de conteúdo patrocinado" (I have read and accept the sponsored content rules); the highlight stores the date and version of those rules (only that, no IP nor user-agent, as at sign-up). Without the tick, sending is refused with 400. Changing the rules means changing their version; new and resubmitted highlights accept the current version.
 
-## Decisões minhas depois da revisão (o dono pode trocar)
+## My decisions after the review (the owner can change them)
 
-- **Contagem sem rastro duradouro:** para contar "uma vez por dia", o servidor guarda só um hash (destaque, métrica, dia e conta ou identificador do aparelho, com um sal que muda todo dia) e apaga esses registros no dia seguinte, pelo job de hora em hora. Ficam só os totais por dia. Nada disso liga a pessoa ao destaque depois de 24 h, e a exclusão de conta não precisa tratá-lo. A política de privacidade (`docs/lgpd/`) passa a citar a contagem.
-- **"Viu" = o banner apareceu na tela:** conta quando o slide fica ao menos metade visível pela primeira vez no dia (não quando o carrossel é montado). Esse número é o que se mostra ao cliente, então ele precisa ser honesto.
-- **Datas:** o evento tem data e hora de início e, opcional, data e hora de fim (serve para festa de vários dias); sai do ar ao fim do último dia. Quem pede escolhe "mostrar a partir de" (evento) ou início e fim (divulgação). O admin não edita datas: aprova ou recusa com motivo, e quem pediu corrige e reenvia.
-- **Depois de aprovado:** o tipo não muda; datas e conteúdo podem mudar e voltam para aprovação (mudança de datas reconfere a vaga). Se a nova versão for recusada, a aprovada segue no ar. Quem pediu pode encerrar o próprio destaque a qualquer momento (definitivo) e apagar os que nunca foram ao ar. "Tirado do ar" pelo admin é definitivo.
-- **Vaga:** contam só os aprovados cujo período se sobrepõe ao pedido; pedidos aguardando não seguram vaga. Se uma fronteira nova ou uma junção de bairros fizer algum bairro passar de 5, nada é barrado: o carrossel sorteia 5 entre os ativos.
+- **Counting without a lasting trace:** to count "once a day", the server stores only a hash (highlight, metric, day and account or device identifier, with a salt that changes every day) and deletes those records the next day, through the hourly job. Only the totals per day remain. None of this links the person to the highlight after 24 h, and account deletion does not need to handle it. The privacy policy (`docs/lgpd/`) now mentions the counting.
+- **"Saw" = the banner appeared on screen:** it counts when the slide is at least half visible for the first time in the day (not when the carousel is mounted). This number is what is shown to the customer, so it has to be honest.
+- **Dates:** the event has a start date and time and, optionally, an end date and time (it serves for a multi-day party); it goes down at the end of the last day. The requester chooses "show from" (event) or start and end (promotion). The admin does not edit dates: they approve or reject with a reason, and whoever requested fixes and resends.
+- **After approval:** the type does not change; dates and content can change and go back to approval (a date change rechecks the slot). If the new version is rejected, the approved one stays up. The requester can end their own highlight at any time (final) and delete the ones that never went live. "Taken down" by the admin is final.
+- **Slot:** only approved highlights whose period overlaps the requested one count; pending requests do not hold a slot. If a new border or a merge of neighborhoods makes some neighborhood go over 5, nothing is blocked: the carousel draws 5 among the active ones.
 
-## Restrições do projeto que valem aqui
+## Project constraints that apply here
 
-- Bairro só do CEP via banco; fronteiras são dados, nunca deduzidas.
-- Toda ação de admin grava `admin_actions` (hoje `target_type` tem CHECK com `user`, `listing`, `neighborhood`, `report`: precisa de migration nova para o destaque). Ninguém edita nem apaga essas linhas.
-- Conta suspensa: seus destaques somem do carrossel e da página pública, sem mudar o status.
-- Exclusão de conta (`docs/regras/exclusao-de-conta.md`): os destaques da conta vão junto; `admin_actions` sobre eles perdem o vínculo e guardam o título.
-- Fotos: o servidor lê e regrava sem metadados; foto falsa é recusada (`docs/regras/fotos.md`).
-- Rate limit: o pedido de destaque e os registros de métrica entram em `docs/regras/limites-de-tentativas.md`.
-- Migrations novas, nunca editar as aplicadas. Seed e Postman/guia de testes atualizados (definição de pronto).
-- Texto ao usuário em português. Cada regra longa nova ganha seu arquivo em `docs/regras/` e um resumo no `AGENTS.md`.
+- A neighborhood only from the CEP through the database; borders are data, never deduced.
+- Every admin action writes `admin_actions` (today `target_type` has a CHECK with `user`, `listing`, `neighborhood`, `report`: a new migration is needed for the highlight). Nobody edits or deletes those rows.
+- A suspended account: its highlights disappear from the carousel and from the public page, without changing the status.
+- Account deletion (`docs/regras/exclusao-de-conta.md`): the account's highlights go along; `admin_actions` about them lose the link and keep the title.
+- Photos: the server reads and rewrites without metadata; a fake photo is refused (`docs/regras/fotos.md`).
+- Rate limit: the highlight request and the metric records enter `docs/regras/limites-de-tentativas.md`.
+- New migrations, never edit applied ones. Seed and Postman/test guide updated (definition of done).
+- User-facing text in Portuguese. Each new long rule gets its own file in `docs/regras/` and a summary in `AGENTS.md`.
 
-## Fica com quem implementa
+## Left to whoever implements
 
-- Formato exato da faixa do banner (proporção) e como ela se comporta no celular e no desktop.
-- Nomes de tabelas, rotas e campos, e se a "versão em revisão" de um destaque aprovado é uma linha separada ou colunas de rascunho.
-- Como o carrossel avança (só manual ou também automático, respeitando `prefers-reduced-motion`).
-- Onde ficam, no painel, o aviso de preço e a fila de destaques, seguindo o padrão das abas do admin.
-- Quantas histórias e subtarefas: provável divisão em (1) pedido + aprovação + página, (2) carrossel na home, (3) métricas; combinar com o dono no `nova-historia`.
+- The exact format of the banner strip (aspect ratio) and how it behaves on mobile and desktop.
+- Table, route and field names, and whether the "revision version" of an approved highlight is a separate row or draft columns.
+- How the carousel advances (manual only or also automatic, respecting `prefers-reduced-motion`).
+- Where, in the panel, the price notice and the highlights queue go, following the pattern of the admin tabs.
+- How many stories and subtasks: a likely split into (1) request + approval + page, (2) the carousel on the home page, (3) metrics; agree with the owner in `nova-historia`.

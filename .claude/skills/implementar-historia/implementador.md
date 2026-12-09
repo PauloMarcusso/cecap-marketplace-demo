@@ -1,30 +1,30 @@
-# Briefing: implementar uma subtarefa
+# Briefing: implement a subtask
 
-<!-- Parte variável do pedido ao agente `implementador` (.claude/agents/implementador.md, que
-guarda como trabalhar, limites e formato do relatório). Troque cada {...} e passe o texto,
-sem este comentário, como `prompt`. -->
+<!-- Variable part of the request to the `implementador` agent (.claude/agents/implementador.md,
+which holds how to work, the limits and the report format). Replace each {...} and pass the text,
+without this comment, as the `prompt`. -->
 
-Subtarefa **#{NUMERO_SUBTAREFA}** da história **#{NUMERO_HISTORIA}**, no branch `{BRANCH}`.
+Subtask **#{SUBTASK_NUMBER}** of story **#{STORY_NUMBER}**, on branch `{BRANCH}`.
 
-## A subtarefa (texto da sub-issue)
+## The subtask (sub-issue text)
 
-{TEXTO_DA_SUBTAREFA}
+{SUBTASK_TEXT}
 
-## Da história, o que se aplica
+## From the story, what applies
 
-**Critérios de aceite:**
-{CRITERIOS_DA_HISTORIA}
+**Acceptance criteria:**
+{STORY_CRITERIA}
 
-**Fora do escopo:**
-{FORA_DO_ESCOPO}
+**Out of scope:**
+{OUT_OF_SCOPE}
 
-**Decisões tomadas:**
-{DECISOES}
+**Decisions made:**
+{DECISIONS}
 
-## Contexto preparado por quem coordena
+## Context prepared by the coordinator
 
-{CONTEXTO}
+{CONTEXT}
 
-## O que já foi feito
+## What was already done
 
-{TRABALHO_ANTERIOR}
+{PREVIOUS_WORK}
